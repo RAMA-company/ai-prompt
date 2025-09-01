@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Prompt Matrix</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #000000;
+            --primary-text: #F0F0F0;
+            --secondary-text: #B0B0B0;
+            --glass-bg: rgba(255, 255, 255, 0.04);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --shadow-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .white-mode {
+            --primary-bg: #F0F0F0;
+            --primary-text: #000000;
+            --secondary-text: #505050;
+            --glass-bg: rgba(0, 0, 0, 0.04);
+            --glass-border: rgba(0, 0, 0, 0.1);
+            --shadow-color: rgba(0, 0, 0, 0.2);
+        }
+        
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--primary-text);
+            cursor: crosshair;
+            overflow-x: hidden;
+            transition: background-color 0.5s ease-in-out, color 0.5s ease-in-out;
+            
+            background-image:
+                radial-gradient(circle at 10% 20%, var(--shadow-color) 1px, transparent 1px),
+                radial-gradient(circle at 70% 80%, var(--shadow-color) 1.5px, transparent 1.5px),
+                radial-gradient(circle at 40% 50%, var(--shadow-color) 1px, transparent 1px),
+                radial-gradient(circle at 90% 10%, var(--shadow-color) 1px, transparent 1px),
+                radial-gradient(circle at 50% 90%, var(--shadow-color) 2px, transparent 2px),
+                radial-gradient(circle at 25% 75%, var(--shadow-color) 1px, transparent 1px),
+                radial-gradient(circle at 85% 25%, var(--shadow-color) 1.5px, transparent 1.5px);
+            background-size: 500px 500px;
+            animation: move-background 60s linear infinite;
+        }
+
+        @keyframes move-background {
+            from { background-position: 0 0; }
+            to { background-position: 500px 500px; }
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .category-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 4px 6px var(--shadow-color);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: fadeInAndUp 0.8s forwards;
+        }
+
+        .category-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 20px var(--shadow-color), 0 0 20px var(--shadow-color);
+            border-color: var(--shadow-color);
+        }
+
+        .category-card a {
+            display: block;
+            padding: 1.5rem;
+        }
+        
+        .theme-toggle {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            color: var(--primary-text);
+            transition: all 0.3s ease-in-out;
+        }
+
+        .white-mode .theme-toggle {
+            background: rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(0, 0, 0, 0.2);
+            color: var(--primary-text);
+        }
+        
+        .copied-message {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--primary-text);
+            color: var(--primary-bg);
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            z-index: 100;
+        }
+
+        @keyframes fadeInAndUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .search-container {
+            position: relative;
+        }
+        
+        .search-feedback {
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            position: absolute;
+            bottom: -2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: max-content;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--primary-bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--glass-border);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--glass-border);
+        }
+        
+        .particle {
+            position: fixed;
+            background: var(--shadow-color);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float-particle 20s linear infinite;
+        }
+        .particle.size-1 { width: 1px; height: 1px; animation-duration: 25s; animation-delay: -5s; }
+        .particle.size-2 { width: 2px; height: 2px; animation-duration: 30s; animation-delay: -10s; }
+        .particle.size-3 { width: 3px; height: 3px; animation-duration: 35s; animation-delay: -15s; }
+        .particle.size-4 { width: 4px; height: 4px; animation-duration: 40s; animation-delay: -20s; }
+
+        @keyframes float-particle {
+            0% { transform: translateY(100vh) translateX(0) scale(1); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-100vh) translateX(100vw) scale(0.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="p-8">
+    <button id="theme-toggle" class="theme-toggle">
+        <span id="theme-icon">🌙</span>
+    </button>
+    
+    <!-- Header Section -->
+    <header class="text-center mb-12">
+        <h1 class="text-5xl font-extrabold tracking-tight mb-2">
+            The Prompt Matrix
+        </h1>
+        <p class="text-lg font-light max-w-2xl mx-auto text-secondary-text">
+            A curated collection of high-quality prompts for creative and analytical exploration.
+        </p>
+    </header>
+    
+    <!-- Search Bar Section -->
+    <div class="search-container text-center mb-12">
+        <input type="text" id="search-bar" placeholder="Search for prompts..."
+               class="w-full sm:w-1/2 p-3 text-sm rounded-lg bg-transparent border border-gray-600 focus:outline-none focus:border-white transition-colors duration-300">
+        <p id="search-feedback" class="search-feedback text-sm text-center mt-2"></p>
+    </div>
+    
+    <!-- Categories Grid -->
+    <div id="category-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Cards will be generated by JavaScript -->
+    </div>
+    
+    <!-- Floating Particles -->
+    <div id="particle-container"></div>
+    
+    <script>
+        const categories = [
+            { title: "Creative Writing", description: "Explore prompts for short stories, poems, and fiction.", keywords: ["fiction", "story", "poetry", "narrative", "characters", "plot", "dialogue", "world-building"] },
+            { title: "Technical & Science", description: "Prompts for coding, engineering, and scientific concepts.", keywords: ["code", "programming", "engineering", "science", "biology", "physics", "chemistry", "algorithms", "data", "tech"] },
+            { title: "Business & Marketing", description: "Ideas for business plans, marketing strategies, and more.", keywords: ["business", "marketing", "strategy", "finance", "startup", "commerce", "advertisement", "branding", "sales"] },
+            { title: "Art & Design", description: "Generate ideas for visual art, UI/UX, and creative projects.", keywords: ["art", "design", "ui", "ux", "visual", "creative", "graphics", "illustration", "painting", "sculpture"] },
+            { title: "Gaming & Lore", description: "Create backstories, game mechanics, and world-building.", keywords: ["game", "gaming", "lore", "mechanics", "rpg", "storyline", "world-building", "fantasy", "sci-fi"] },
+            { title: "Educational", description: "Prompts for learning new subjects and generating study guides.", keywords: ["education", "learn", "study", "tutor", "lesson", "knowledge", "history", "math", "geography"] },
+            { title: "Historical", description: "Explore historical events from different perspectives.", keywords: ["history", "historical", "past", "ancient", "era", "civilization", "wars", "revolutions"] },
+            { title: "Philosophy", description: "Prompts for deep thought and ethical dilemmas.", keywords: ["philosophy", "ethics", "morals", "logic", "thought", "dilemmas", "existentialism", "metaphysics"] },
+            { title: "Futuristic & Sci-Fi", description: "Write about future societies, tech, and alien life.", keywords: ["futuristic", "sci-fi", "science fiction", "technology", "aliens", "space", "cyberpunk", "utopia", "dystopia"] },
+            { title: "Psychology & Self-Help", description: "Prompts for understanding human behavior and personal growth.", keywords: ["psychology", "self-help", "mindfulness", "emotions", "therapy", "behavior", "personal growth", "motivation"] },
+            { title: "Cooking & Recipes", description: "Generate ideas for recipes, menus, and culinary concepts.", keywords: ["cooking", "recipes", "food", "culinary", "baking", "ingredients", "meal prep", "nutrition"] },
+            { title: "Fitness & Health", description: "Prompts for workout plans, health tips, and wellness goals.", keywords: ["fitness", "health", "workout", "exercise", "wellness", "nutrition", "diet", "mental health"] },
+            { title: "Travel & Exploration", description: "Ideas for travel itineraries, cultural guides, and adventure stories.", keywords: ["travel", "exploration", "adventure", "itinerary", "culture", "destination", "tourism", "vacation"] },
+            { title: "Hobbies & Crafts", description: "Prompts for DIY projects, hobbies, and creative pastimes.", keywords: ["hobbies", "crafts", "diy", "knitting", "woodworking", "painting", "gardening", "creative"] },
+            { title: "Music & Sound", description: "Generate ideas for songs, lyrics, and musical compositions.", keywords: ["music", "sound", "lyrics", "songwriting", "composition", "genre", "instrument", "audio"] },
+            { title: "Film & Television", description: "Prompts for screenplays, character development, and show concepts.", keywords: ["film", "television", "screenplay", "script", "movie", "series", "characters", "plot", "cinema"] },
+            { title: "Photography", description: "Ideas for photo shoots, editing techniques, and visual storytelling.", keywords: ["photography", "photos", "camera", "editing", "visuals", "art", "composition", "storytelling"] },
+            { title: "Fashion & Style", description: "Generate concepts for fashion trends, outfits, and style guides.", keywords: ["fashion", "style", "clothing", "outfits", "trends", "design", "apparel", "wardrobe"] },
+            { title: "Personal Finance", description: "Prompts for budgeting, investment, and financial planning.", keywords: ["finance", "money", "budget", "investment", "stocks", "savings", "debt", "financial planning"] },
+            { title: "Language Learning", description: "Ideas for language practice, vocabulary, and grammar lessons.", keywords: ["language", "learn", "grammar", "vocabulary", "translation", "bilingual", "linguistics"] },
+            { title: "Mythology & Folklore", description: "Explore ancient myths, legends, and folklore.", keywords: ["mythology", "folklore", "legends", "gods", "creatures", "fantasy", "storytelling"] },
+            { title: "Politics & Government", description: "Prompts for political analysis, debates, and policy ideas.", keywords: ["politics", "government", "policy", "debate", "democracy", "civics", "law", "elections"] },
+            { title: "Sociology & Culture", description: "Ideas for exploring social issues, cultural norms, and human behavior.", keywords: ["sociology", "culture", "society", "social issues", "community", "norms", "behavior"] },
+            { title: "Environmental Science", description: "Prompts about climate change, conservation, and ecology.", keywords: ["environment", "science", "climate", "ecology", "conservation", "nature", "sustainability"] },
+            { title: "Astronomy & Space", description: "Ideas for exploring the cosmos, planets, and space exploration.", keywords: ["astronomy", "space", "planets", "cosmos", "galaxy", "stars", "exploration", "universe"] },
+            { title: "Psychological Thriller", description: "Generate suspenseful plots and complex characters for thrillers.", keywords: ["thriller", "psychological", "suspense", "mystery", "plot", "characters", "crime"] },
+            { title: "Data Science & AI", description: "Prompts for machine learning, data analysis, and AI ethics.", keywords: ["data science", "ai", "machine learning", "analysis", "ethics", "algorithms", "automation"] },
+            { title: "Urban Planning", description: "Ideas for city design, architecture, and smart cities.", keywords: ["urban planning", "city", "architecture", "smart city", "infrastructure", "design", "community"] },
+            { title: "Robotics", description: "Prompts for creating robot concepts, AI integration, and automation.", keywords: ["robotics", "robots", "ai", "automation", "mechanics", "engineering", "future"] },
+            { title: "Futurism", description: "Ideas for exploring future trends, technologies, and societal changes.", keywords: ["futurism", "future", "trends", "technology", "societal change", "prediction", "speculation"] },
+            { title: "Biochemistry", description: "Prompts about biological processes, chemical reactions, and molecules.", keywords: ["biochemistry", "biology", "chemistry", "molecules", "reactions", "genetics", "cells"] },
+            { title: "Cybersecurity", description: "Ideas for ethical hacking scenarios, data privacy, and digital threats.", keywords: ["cybersecurity", "hacking", "privacy", "digital", "threats", "network", "protection"] },
+            { title: "Historical Fiction", description: "Create fictional stories set in real historical periods.", keywords: ["historical fiction", "era", "story", "characters", "setting", "past", "history"] },
+            { title: "Children's Stories", description: "Prompts for writing engaging and educational stories for children.", keywords: ["children", "story", "kids", "educational", "characters", "moral", "fantasy"] },
+            { title: "Horror", description: "Ideas for spooky stories, supernatural tales, and psychological horror.", keywords: ["horror", "spooky", "supernatural", "ghosts", "monsters", "fear", "suspense"] },
+            { title: "Mystery & Detective", description: "Generate plots for mysteries, detective stories, and puzzles.", keywords: ["mystery", "detective", "crime", "puzzle", "clues", "investigation", "suspense"] },
+            { title: "Espionage & Thriller", description: "Prompts for spy stories, conspiracies, and high-stakes missions.", keywords: ["espionage", "thriller", "spy", "conspiracy", "mission", "secrets", "suspense"] },
+            { title: "Fantasy & Magic", description: "Ideas for fantasy worlds, magic systems, and epic adventures.", keywords: ["fantasy", "magic", "sorcery", "mythical", "creatures", "world-building", "adventure"] },
+            { title: "Poetry", description: "Prompts for various poetic forms, themes, and emotional expression.", keywords: ["poetry", "verse", "rhyme", "sonnet", "haiku", "emotion", "expression"] },
+            { title: "Screenwriting", description: "Generate scene ideas, dialogue, and plot structures for scripts.", keywords: ["screenwriting", "script", "dialogue", "scene", "plot", "characters", "filmmaking"] },
+            { title: "Journalism & Reporting", description: "Prompts for news articles, investigative reports, and interviews.", keywords: ["journalism", "reporting", "news", "article", "interview", "investigative", "media"] },
+            { title: "Marketing Copy", description: "Ideas for ad copy, social media posts, and product descriptions.", keywords: ["marketing", "copy", "advertising", "social media", "product", "slogans", "headlines"] },
+            { title: "E-commerce", description: "Prompts for online store concepts, product ideas, and customer experience.", keywords: ["e-commerce", "online store", "shop", "products", "customer experience", "sales"] },
+            { title: "Financial Analysis", description: "Ideas for market analysis, company reports, and investment strategies.", keywords: ["financial", "analysis", "market", "stocks", "reports", "investment", "business"] },
+            { title: "Web Development", description: "Prompts for building websites, web apps, and user interfaces.", keywords: ["web dev", "website", "html", "css", "javascript", "ui", "front-end", "back-end"] },
+            { title: "Mobile App Development", description: "Ideas for mobile app concepts, features, and user flows.", keywords: ["mobile app", "development", "ios", "android", "features", "ui", "ux"] },
+            { title: "Game Development", description: "Prompts for game mechanics, level design, and character concepts.", keywords: ["game dev", "game", "mechanics", "level design", "characters", "platformer", "strategy"] },
+            { title: "Data Analysis", description: "Ideas for data visualization, statistical analysis, and report generation.", keywords: ["data analysis", "stats", "visualization", "report", "data mining", "insight"] },
+            { title: "Renewable Energy", description: "Prompts about solar, wind, and other clean energy technologies.", keywords: ["renewable energy", "solar", "wind", "clean energy", "sustainability", "technology"] },
+            { title: "Urban Farming", description: "Ideas for vertical gardens, hydroponics, and community agriculture.", keywords: ["urban farming", "gardening", "hydroponics", "agriculture", "sustainability", "food"] },
+            { title: "Astronomy & Astrophysics", description: "Prompts about black holes, galaxies, and the origins of the universe.", keywords: ["astronomy", "astrophysics", "black holes", "galaxies", "cosmos", "universe", "theory"] },
+            { title: "Genetics & DNA", description: "Ideas for genetic engineering, DNA sequencing, and inherited traits.", keywords: ["genetics", "dna", "science", "biology", "engineering", "inherited", "traits"] },
+            { title: "Neuroscience", description: "Prompts about brain function, memory, and cognitive processes.", keywords: ["neuroscience", "brain", "mind", "memory", "cognition", "psychology", "biology"] },
+            { title: "AI Ethics", description: "Ideas for ethical dilemmas in AI, bias, and responsible development.", keywords: ["ai ethics", "artificial intelligence", "bias", "morals", "responsibility", "future"] },
+            { title: "Pop Culture", description: "Prompts about trends, memes, and current events in popular culture.", keywords: ["pop culture", "trends", "memes", "celebrities", "music", "movies", "social media"] },
+            { title: "Manga & Anime", description: "Ideas for new manga series, anime plots, and character designs.", keywords: ["manga", "anime", "series", "plot", "characters", "art", "japanese"] },
+            { title: "Comic Books", description: "Prompts for creating comic book storylines, heroes, and villains.", keywords: ["comic books", "superheroes", "villains", "storyline", "art", "graphic novel"] },
+            { title: "Sports & Athletics", description: "Ideas for sports strategies, athlete biographies, and team management.", keywords: ["sports", "athletics", "team", "strategy", "biography", "fitness", "games"] },
+            { title: "Dungeons & Dragons", description: "Prompts for D&D campaigns, characters, and world-building.", keywords: ["dungeons and dragons", "d&d", "rpg", "campaign", "characters", "world-building", "fantasy"] },
+            { title: "Cyberpunk", description: "Ideas for futuristic dystopian worlds, tech, and neon aesthetics.", keywords: ["cyberpunk", "dystopia", "future", "technology", "neon", "ai", "society"] },
+            { title: "Steampunk", description: "Prompts for Victorian-era worlds with advanced steam-powered tech.", keywords: ["steampunk", "victorian", "steam", "technology", "alternative history"] },
+            { title: "Survival", description: "Ideas for survival scenarios, post-apocalyptic worlds, and resource management.", keywords: ["survival", "post-apocalyptic", "zombies", "wilderness", "resource", "apocalypse"] },
+            { title: "Horror Comedy", description: "Generate funny and spooky plots for a unique genre blend.", keywords: ["horror comedy", "horror", "comedy", "spooky", "humor", "genre"] },
+            { title: "Mystery Thriller", description: "Combine mystery and thriller elements for high-stakes suspense.", keywords: ["mystery thriller", "mystery", "thriller", "suspense", "crime", "investigation"] },
+            { title: "Fantasy Romance", description: "Ideas for love stories set in magical and fantastical worlds.", keywords: ["fantasy romance", "fantasy", "romance", "love story", "magic", "fairytale"] },
+            { title: "Space Opera", description: "Prompts for epic space adventures and galactic conflicts.", keywords: ["space opera", "sci-fi", "space", "adventure", "galaxy", "conflict", "epic"] },
+            { title: "Cybercrime", description: "Ideas for digital heist plots and tech-based criminal stories.", keywords: ["cybercrime", "crime", "hacking", "digital", "heist", "technology"] },
+            { title: "AI & Humanism", description: "Explore the relationship between artificial intelligence and what it means to be human.", keywords: ["ai", "humanism", "human", "intelligence", "emotions", "consciousness"] },
+            { title: "Quantum Computing", description: "Prompts about quantum mechanics and the future of computing.", keywords: ["quantum", "computing", "science", "physics", "future", "technology"] },
+            { title: "Neuro-Linguistics", description: "Ideas for using language to influence thought and behavior.", keywords: ["neuro-linguistics", "language", "mind", "behavior", "psychology", "communication"] },
+            { title: "Bio-Engineering", description: "Prompts for genetic modification, synthetic biology, and future health.", keywords: ["bio-engineering", "biology", "genetics", "health", "future", "technology"] },
+            { title: "Alternative History", description: "Explore 'what if' scenarios for historical events.", keywords: ["alternative history", "history", "what if", "timeline", "scenarios"] },
+            { title: "Speculative Fiction", description: "Ideas for stories based on future scientific or social developments.", keywords: ["speculative fiction", "sci-fi", "future", "society", "technology"] },
+            { title: "Existentialism", description: "Prompts about meaning, free will, and the human condition.", keywords: ["existentialism", "philosophy", "meaning", "free will", "human", "life"] },
+            { title: "Stoicism", description: "Ideas for prompts on self-control, virtue, and wisdom.", keywords: ["stoicism", "philosophy", "virtue", "wisdom", "self-control", "ethics"] },
+            { title: "Epistemology", description: "Prompts for exploring the nature of knowledge and belief.", keywords: ["epistemology", "philosophy", "knowledge", "belief", "truth", "reason"] },
+            { title: "Ethics", description: "Ideas for exploring moral principles and dilemmas.", keywords: ["ethics", "morality", "dilemmas", "right and wrong", "principles"] },
+            { title: "Logic & Critical Thinking", description: "Prompts for developing logical reasoning and problem-solving skills.", keywords: ["logic", "critical thinking", "reasoning", "problem-solving", "puzzle"] },
+            { title: "Game Theory", description: "Ideas for analyzing strategic decision-making in various scenarios.", keywords: ["game theory", "strategy", "decisions", "economics", "logic"] },
+            { title: "Classical Music", description: "Prompts for understanding composers, history, and musical forms.", keywords: ["classical music", "composers", "history", "symphony", "opera", "orchestra"] },
+            { title: "Electronic Music", description: "Ideas for generating electronic music tracks, beats, and sound design.", keywords: ["electronic music", "edm", "beats", "synth", "production", "sound design"] },
+            { title: "Jazz", description: "Prompts for exploring jazz history, improvisation, and famous artists.", keywords: ["jazz", "music", "improvisation", "history", "artists", "genre"] },
+            { title: "Visual Arts", description: "Ideas for different art styles, mediums, and artistic movements.", keywords: ["visual arts", "painting", "sculpture", "drawing", "mediums", "art history"] },
+            { title: "UI/UX Design", description: "Prompts for designing user interfaces, experiences, and wireframes.", keywords: ["ui", "ux", "design", "user interface", "user experience", "wireframes"] },
+            { title: "Typography", description: "Ideas for font pairings, text layouts, and typographic design.", keywords: ["typography", "fonts", "text", "design", "layout", "aesthetics"] },
+            { title: "Graphic Design", description: "Prompts for creating logos, branding, and visual identities.", keywords: ["graphic design", "logo", "branding", "visuals", "identity", "art"] },
+            { title: "Photography Genres", description: "Ideas for different photography styles like portrait, landscape, and street.", keywords: ["photography", "portrait", "landscape", "street", "fashion", "genre"] },
+            { title: "Cinematography", description: "Prompts for lighting, camera angles, and visual storytelling in film.", keywords: ["cinematography", "film", "camera", "lighting", "visuals", "storytelling"] },
+            { title: "Interior Design", description: "Ideas for room layouts, decor, and interior style concepts.", keywords: ["interior design", "decor", "home", "style", "layout", "furniture"] },
+            { title: "Gardening & Horticulture", description: "Prompts for plant care, garden design, and growing techniques.", keywords: ["gardening", "horticulture", "plants", "garden", "growing", "flowers", "vegetables"] },
+            { title: "Cooking Techniques", description: "Ideas for mastering cooking techniques like baking, grilling, and sautéing.", keywords: ["cooking", "techniques", "baking", "grilling", "sautéing", "culinary"] },
+            { title: "Mixology & Cocktails", description: "Prompts for creating new drink recipes, infusions, and cocktail concepts.", keywords: ["mixology", "cocktails", "drinks", "recipes", "bar", "beverages"] },
+            { title: "Physical Therapy", description: "Ideas for rehabilitation exercises, injury prevention, and muscle recovery.", keywords: ["physical therapy", "rehab", "injury", "exercise", "recovery", "health"] },
+            { title: "Yoga & Meditation", description: "Prompts for yoga sequences, meditation scripts, and mindfulness exercises.", keywords: ["yoga", "meditation", "mindfulness", "stretches", "poses", "wellness"] },
+            { title: "Nutrition", description: "Ideas for meal plans, dietary guides, and healthy eating habits.", keywords: ["nutrition", "diet", "meal plan", "healthy eating", "food", "wellness"] },
+            { title: "Journaling", description: "Prompts for self-reflection, gratitude, and personal growth.", keywords: ["journaling", "self-reflection", "gratitude", "mindfulness", "writing"] },
+            { title: "Personal Finance", description: "Ideas for budgeting, investing, and retirement planning.", keywords: ["finance", "money", "budget", "investing", "retirement", "savings"] },
+            { title: "Cryptocurrency", description: "Prompts about blockchain, crypto trading, and digital currencies.", keywords: ["cryptocurrency", "blockchain", "crypto", "bitcoin", "ethereum", "trading", "digital currency"] },
+            { title: "Entrepreneurship", description: "Ideas for business ideas, startup strategies, and marketing plans.", keywords: ["entrepreneurship", "business", "startup", "strategy", "ideas", "innovation"] },
+            { title: "Public Speaking", description: "Prompts for speech writing, presentation skills, and communication.", keywords: ["public speaking", "speech", "presentation", "communication", "confidence"] },
+            { title: "Debate & Argumentation", description: "Ideas for crafting persuasive arguments and winning debates.", keywords: ["debate", "argumentation", "persuasion", "logic", "reasoning", "rhetoric"] },
+            { title: "Current Events", description: "Prompts for analyzing and discussing recent news and global affairs.", keywords: ["current events", "news", "politics", "global affairs", "issues", "journalism"] },
+            { title: "Creative Non-Fiction", description: "Ideas for writing true stories with a narrative flair.", keywords: ["non-fiction", "storytelling", "memoir", "biography", "narrative"] },
+            { title: "Biography & Memoir", description: "Prompts for writing about real-life stories and experiences.", keywords: ["biography", "memoir", "life story", "personal", "experiences", "narrative"] },
+            { title: "Book Reviews", description: "Ideas for writing reviews on literature, fiction, and non-fiction.", keywords: ["book review", "literature", "fiction", "non-fiction", "reading", "analysis"] },
+            { title: "Documentary Filmmaking", description: "Prompts for creating documentary concepts and interview questions.", keywords: ["documentary", "filmmaking", "storytelling", "interviews", "research", "non-fiction"] },
+            { title: "Podcast Production", description: "Ideas for podcast topics, show formats, and script writing.", keywords: ["podcast", "audio", "production", "script", "topics", "interview"] },
+            { title: "Stand-Up Comedy", description: "Prompts for writing jokes, comedic routines, and punchlines.", keywords: ["comedy", "jokes", "stand-up", "humor", "writing", "punchlines"] },
+            { title: "Fantasy World-Building", description: "Ideas for creating maps, creatures, and cultures for fantasy worlds.", keywords: ["fantasy", "world-building", "maps", "creatures", "culture", "lore"] },
+            { title: "Sci-Fi Technology", description: "Prompts for inventing new futuristic technologies and their societal impact.", keywords: ["sci-fi", "technology", "invention", "future", "gadgets", "societal impact"] },
+            { title: "Urban Fantasy", description: "Ideas for modern settings with magical elements.", keywords: ["urban fantasy", "modern", "magic", "fantasy", "setting", "story"] },
+            { title: "Crime Thriller", description: "Prompts for creating gritty crime stories and intense thrillers.", keywords: ["crime", "thriller", "gritty", "story", "suspense", "mystery"] },
+            { title: "Paranormal Romance", description: "Ideas for love stories featuring supernatural beings.", keywords: ["paranormal romance", "supernatural", "love story", "fantasy", "vampires"] },
+            { title: "Cosmic Horror", description: "Prompts for writing about existential and cosmic fears.", keywords: ["cosmic horror", "horror", "existential", "fear", "lovecraft", "aliens"] },
+            { title: "Time Travel", description: "Ideas for time travel plots, paradoxes, and historical changes.", keywords: ["time travel", "paradox", "history", "plot", "sci-fi"] },
+            { title: "Speculative Biology", description: "Prompts for creating unique life forms and ecosystems.", keywords: ["speculative biology", "biology", "creatures", "ecosystem", "science", "life forms"] },
+            { title: "Astrobiology", description: "Ideas for prompts on extraterrestrial life and its potential forms.", keywords: ["astrobiology", "aliens", "extraterrestrial", "life", "science"] },
+            { title: "Nanotechnology", description: "Prompts about microscopic tech, its uses, and ethical concerns.", keywords: ["nanotechnology", "tech", "microscopic", "science", "ethics"] },
+            { title: "Quantum Physics", description: "Ideas for explaining complex quantum concepts in simple terms.", keywords: ["quantum physics", "physics", "science", "quantum mechanics", "theory"] },
+            { title: "Robotics & Automation", description: "Prompts for designing automated systems and robotic assistants.", keywords: ["robotics", "automation", "robots", "tech", "engineering"] },
+            { title: "Renewable Tech", description: "Ideas for new inventions in solar, wind, and geothermal energy.", keywords: ["renewable", "tech", "solar", "wind", "geothermal", "energy"] },
+            { title: "Smart Home", description: "Prompts for designing and automating a futuristic smart home.", keywords: ["smart home", "automation", "iot", "tech", "home design"] },
+            { title: "AI Assistants", description: "Ideas for designing new AI assistants with unique personalities.", keywords: ["ai assistants", "ai", "personality", "design", "tech"] },
+            { title: "Machine Learning", description: "Prompts for creating and training machine learning models.", keywords: ["machine learning", "ai", "training", "models", "data", "algorithms"] },
+            { title: "Cybersecurity Threats", description: "Ideas for stories about digital threats, viruses, and hacking.", keywords: ["cybersecurity", "threats", "hacking", "viruses", "digital", "crime"] },
+            { title: "Data Privacy", description: "Prompts for exploring the ethics and challenges of data privacy.", keywords: ["data privacy", "ethics", "data", "privacy", "online", "security"] },
+            { title: "Virtual Reality", description: "Ideas for VR game concepts, virtual worlds, and experiences.", keywords: ["virtual reality", "vr", "game", "virtual", "world", "experience"] },
+            { title: "Augmented Reality", description: "Prompts for AR app ideas and overlaying digital content on the real world.", keywords: ["augmented reality", "ar", "app", "digital", "real world", "tech"] },
+            { title: "Game Design", description: "Ideas for game mechanics, level design, and storytelling.", keywords: ["game design", "mechanics", "level design", "storytelling", "gamedev"] },
+            { title: "Video Game Lore", description: "Prompts for expanding the lore and backstory of video game worlds.", keywords: ["video game", "lore", "story", "backstory", "world-building"] },
+            { title: "Board Games", description: "Ideas for designing new board games with unique rules and themes.", keywords: ["board games", "design", "rules", "strategy", "tabletop"] },
+            { title: "Card Games", description: "Prompts for creating new card games, rules, and card art.", keywords: ["card games", "cards", "rules", "design", "strategy"] },
+            { title: "TTRPGs", description: "Ideas for writing new tabletop role-playing game campaigns and systems.", keywords: ["ttrpg", "tabletop", "rpg", "dungeons and dragons", "campaign", "system"] },
+            { title: "Pixel Art", description: "Prompts for creating pixel art, sprites, and animations.", keywords: ["pixel art", "sprites", "animation", "retro", "8-bit", "16-bit"] },
+            { title: "3D Modeling", description: "Ideas for 3D modeling projects, character design, and environments.", keywords: ["3d modeling", "blender", "characters", "environments", "design"] },
+            { title: "Digital Painting", description: "Prompts for digital art, painting techniques, and concept art.", keywords: ["digital painting", "art", "procreate", "photoshop", "concept art"] },
+            { title: "Street Photography", description: "Ideas for capturing candid moments and stories in urban environments.", keywords: ["street photography", "candid", "urban", "storytelling", "photos"] },
+            { title: "Astrophotography", description: "Prompts for capturing stunning photos of stars, galaxies, and nebulae.", keywords: ["astrophotography", "stars", "galaxy", "nebulae", "space", "photos"] },
+            { title: "Fashion History", description: "Ideas for exploring fashion trends throughout different historical periods.", keywords: ["fashion history", "fashion", "trends", "historical", "style"] },
+            { title: "Food Science", description: "Prompts about the chemistry of cooking, molecular gastronomy, and food preservation.", keywords: ["food science", "chemistry", "cooking", "molecular gastronomy", "preservation"] },
+            { title: "Mental Health", description: "Ideas for prompts on coping strategies, self-care, and emotional intelligence.", keywords: ["mental health", "self-care", "emotions", "therapy", "wellness"] },
+            { title: "Stoic Philosophy", description: "Prompts for daily reflections and applying Stoic principles.", keywords: ["stoic philosophy", "stoicism", "reflections", "principles", "wisdom"] },
+            { title: "Productivity", description: "Ideas for improving productivity, time management, and focus.", keywords: ["productivity", "time management", "focus", "efficiency", "goals"] },
+            { title: "Mindfulness", description: "Prompts for meditation techniques, present moment awareness, and focus.", keywords: ["mindfulness", "meditation", "awareness", "zen", "breathing"] },
+            { title: "Career Development", description: "Ideas for career path planning, skill development, and professional growth.", keywords: ["career development", "career", "skills", "growth", "professional", "jobs"] },
+            { title: "Public Speaking", description: "Prompts for overcoming public speaking anxiety and writing powerful speeches.", keywords: ["public speaking", "anxiety", "speeches", "communication", "stage fright"] },
+            { title: "Historical Figures", description: "Ideas for exploring the lives and legacies of historical figures.", keywords: ["historical figures", "biography", "legacy", "history", "people"] },
+            { title: "Ancient Civilizations", description: "Prompts for exploring the history and culture of ancient civilizations.", keywords: ["ancient civilizations", "history", "culture", "rome", "egypt", "greece"] },
+            { title: "Modern History", description: "Ideas for prompts on 20th and 21st-century historical events.", keywords: ["modern history", "20th century", "21st century", "wars", "technology", "politics"] },
+            { title: "Futuristic Cities", description: "Prompts for designing futuristic, sustainable, and smart cities.", keywords: ["futuristic cities", "city", "design", "sustainable", "smart", "architecture"] },
+            { title: "Space Exploration", description: "Ideas for mission plans, new spacecraft, and colonization concepts.", keywords: ["space exploration", "nasa", "colonization", "mission", "spacecraft", "astronomy"] },
+            { title: "Automotive Design", description: "Prompts for designing new car models, futuristic vehicles, and racing concepts.", keywords: ["automotive", "cars", "vehicles", "design", "engineering", "racing", "futuristic"] },
+            { title: "Motorcycling", description: "Ideas for motorcycle design, riding techniques, and adventure stories.", keywords: ["motorcycling", "bikes", "riding", "adventure", "road trip", "motorcycles"] },
+            { title: "Classic Cars", description: "Prompts about the history of classic cars, restoration, and iconic models.", keywords: ["classic cars", "vintage", "retro", "history", "restoration", "models"] },
+            { title: "Home Fitness", description: "Ideas for workout routines, equipment reviews, and home gym setups.", keywords: ["home fitness", "workout", "gym", "equipment", "exercise", "home gym"] },
+            { title: "Running & Marathons", description: "Prompts for training plans, running gear, and race strategies.", keywords: ["running", "marathon", "training", "gear", "race", "athletics"] },
+            { title: "CrossFit", description: "Ideas for CrossFit workouts, techniques, and training philosophies.", keywords: ["crossfit", "workout", "training", "wods", "fitness"] },
+            { title: "Weightlifting", description: "Prompts for weight training routines, nutrition, and strength goals.", keywords: ["weightlifting", "strength", "training", "gym", "workout"] },
+            { title: "Learning to Code", description: "Ideas for learning programming languages, projects for beginners, and career paths.", keywords: ["learn to code", "programming", "python", "javascript", "beginner", "career"] },
+            { title: "Software Engineering", description: "Prompts for software design, architecture, and best practices.", keywords: ["software engineering", "coding", "architecture", "design", "best practices"] },
+            { title: "Web Design", description: "Ideas for creating responsive websites, landing pages, and user experiences.", keywords: ["web design", "websites", "responsive", "ui", "ux", "front-end"] },
+            { title: "Mobile App Design", description: "Prompts for designing mobile app interfaces, user flows, and features.", keywords: ["mobile app", "design", "ios", "android", "ui", "ux"] },
+            { title: "Test Creation", description: "Ideas for creating quizzes, practice tests, and exam questions.", keywords: ["test", "exam", "quiz", "questions", "assessment", "education"] },
+            { title: "Study Guides", description: "Prompts for generating comprehensive study guides and revision notes.", keywords: ["study guide", "learning", "exam prep", "notes", "education"] },
+            { title: "Academic Questions", description: "Ideas for asking detailed questions on various academic subjects.", keywords: ["academic", "questions", "history", "science", "math", "literature"] },
+            { title: "Making Money Online", description: "Prompts for online business ideas, freelancing, and digital products.", keywords: ["make money online", "online business", "freelancing", "digital products", "side hustle"] },
+            { title: "Investing", description: "Ideas for investment strategies, stock market analysis, and portfolio management.", keywords: ["investing", "stocks", "trading", "finance", "portfolio", "market"] },
+            { title: "Cryptocurrency Trading", description: "Prompts for crypto trading strategies, technical analysis, and market trends.", keywords: ["crypto trading", "cryptocurrency", "bitcoin", "ethereum", "market", "blockchain"] },
+            { title: "Personal Branding", description: "Ideas for building a personal brand on social media and online platforms.", keywords: ["personal branding", "social media", "marketing", "brand", "online presence"] },
+            { title: "Social Media Strategy", description: "Prompts for developing social media campaigns, content calendars, and engagement tactics.", keywords: ["social media", "strategy", "campaigns", "content", "marketing", "engagement"] },
+            { title: "Farming & Agriculture", description: "Ideas for modern farming techniques, crop management, and sustainable agriculture.", keywords: ["farming", "agriculture", "crops", "sustainable", "homesteading", "gardening"] },
+            { title: "Pet Care", description: "Prompts for animal care guides, training tips, and pet health.", keywords: ["pet care", "dogs", "cats", "animals", "training", "health"] },
+            { title: "Dog Training", description: "Ideas for training techniques, behavior modification, and trick training.", keywords: ["dog training", "dogs", "puppies", "behavior", "obedience"] },
+            { title: "Cat Behavior", description: "Prompts for understanding cat behavior, communication, and health.", keywords: ["cat", "cats", "behavior", "health", "pets", "feline"] },
+            { title: "Parenting", description: "Ideas for parenting tips, educational activities for kids, and family dynamics.", keywords: ["parenting", "kids", "children", "family", "education", "activities"] },
+            { title: "Children's Activities", description: "Prompts for fun and educational activities, games, and crafts for kids.", keywords: ["kids", "children", "activities", "games", "crafts", "learning"] },
+            { title: "Language Translation", description: "Ideas for translating text, phrases, and idioms between languages.", keywords: ["translation", "language", "bilingual", "idioms", "phrases"] },
+            { title: "Grammar & Syntax", description: "Prompts for learning grammar rules, sentence structure, and linguistic concepts.", keywords: ["grammar", "syntax", "linguistics", "language", "rules"] },
+            { title: "Financial Literacy", description: "Ideas for explaining financial concepts like debt, credit, and savings.", keywords: ["financial literacy", "finance", "money", "debt", "credit", "savings"] },
+            { title: "Budgeting", description: "Prompts for creating personal budgets, tracking expenses, and saving money.", keywords: ["budgeting", "budget", "expenses", "savings", "finance"] },
+            { title: "Retirement Planning", description: "Ideas for planning for retirement, managing investments, and understanding pensions.", keywords: ["retirement", "planning", "investing", "pensions", "future"] },
+            { title: "Investment Banking", description: "Prompts about the world of investment banking, mergers, and acquisitions.", keywords: ["investment banking", "finance", "mergers", "acquisitions", "stocks"] },
+            { title: "Forex Trading", description: "Ideas for forex trading strategies, currency pairs, and market analysis.", keywords: ["forex trading", "trading", "currency", "forex", "market"] },
+            { title: "Day Trading", description: "Prompts for day trading strategies, risk management, and market psychology.", keywords: ["day trading", "trading", "stocks", "market", "risk management"] },
+            { title: "Fun & Games", description: "A collection of prompts for all sorts of fun and playful activities.", keywords: ["fun", "games", "playful", "activities", "entertainment"] },
+            { title: "Comedy Writing", description: "Ideas for writing skits, jokes, and funny scenarios.", keywords: ["comedy", "jokes", "writing", "humor", "skits"] },
+            { title: "DIY Projects", description: "Prompts for home improvement projects, crafting, and building.", keywords: ["diy", "projects", "crafting", "home improvement", "building"] },
+            { title: "Productivity Hacks", description: "Ideas for improving daily routines, workflows, and efficiency.", keywords: ["productivity", "hacks", "routines", "efficiency", "workflow"] },
+            { title: "Time Management", description: "Prompts for managing time effectively, setting priorities, and avoiding procrastination.", keywords: ["time management", "priorities", "procrastination", "efficiency"] },
+            { title: "Organizational Skills", description: "Ideas for organizing your life, digital files, and physical spaces.", keywords: ["organization", "skills", "organize", "files", "life"] },
+            { title: "Mind Mapping", description: "Prompts for creating and using mind maps to brainstorm ideas.", keywords: ["mind mapping", "brainstorming", "ideas", "visuals", "notes"] },
+            { title: "Public Speaking", description: "Ideas for structuring speeches, using body language, and engaging audiences.", keywords: ["public speaking", "speech", "body language", "audience", "communication"] },
+            { title: "Networking", description: "Prompts for building professional relationships and expanding your network.", keywords: ["networking", "professional", "relationships", "career", "connections"] },
+            { title: "Negotiation", description: "Ideas for negotiating salaries, deals, and terms effectively.", keywords: ["negotiation", "salary", "deals", "business", "skills"] },
+            { title: "Job Interview Prep", description: "Prompts for practicing interview questions and crafting compelling answers.", keywords: ["job interview", "interview", "questions", "career", "prep"] },
+            { title: "Resume Writing", description: "Ideas for creating a professional resume and cover letter.", keywords: ["resume", "cover letter", "professional", "job application"] },
+            { title: "Conflict Resolution", description: "Prompts for resolving conflicts in personal and professional relationships.", keywords: ["conflict resolution", "relationships", "communication", "disputes"] },
+            { title: "Emotional Intelligence", description: "Ideas for understanding and managing your own emotions and others'.", keywords: ["emotional intelligence", "emotions", "self-awareness", "empathy"] },
+            { title: "Creative Block", description: "Prompts to overcome creative block and find new inspiration.", keywords: ["creative block", "creativity", "inspiration", "ideas"] },
+            { title: "Storytelling", description: "Ideas for crafting engaging narratives and compelling plots.", keywords: ["storytelling", "narratives", "plots", "characters", "story"] },
+            { title: "World-Building", description: "Prompts for designing fictional worlds, cultures, and histories.", keywords: ["world-building", "fictional worlds", "fantasy", "sci-fi", "lore"] },
+            { title: "Character Development", description: "Ideas for creating deep, complex, and relatable characters.", keywords: ["character development", "characters", "writing", "personality"] },
+            { title: "Dialogue Writing", description: "Prompts for writing natural, engaging, and impactful dialogue.", keywords: ["dialogue", "writing", "script", "conversation"] },
+            { title: "Plot Outlines", description: "Ideas for structuring a story's plot, including rising action and climax.", keywords: ["plot outline", "plot", "story structure", "narrative"] },
+            { title: "Theme Exploration", description: "Prompts for exploring themes like love, loss, justice, and revenge.", keywords: ["theme", "love", "loss", "justice", "revenge", "writing"] },
+            { title: "Historical Figures", description: "Ideas for writing biographies or fictional accounts of historical figures.", keywords: ["historical figures", "biography", "history", "people", "leaders"] },
+            { title: "Ancient History", description: "Prompts for exploring ancient civilizations like Rome, Egypt, and Greece.", keywords: ["ancient history", "rome", "egypt", "greece", "civilizations"] },
+            { title: "Medieval History", description: "Ideas for prompts on the Middle Ages, knights, and castles.", keywords: ["medieval history", "middle ages", "knights", "castles", "europe"] },
+            { title: "Renaissance", description: "Prompts for exploring the art, science, and culture of the Renaissance.", keywords: ["renaissance", "art", "science", "culture", "history"] },
+            { title: "American History", description: "Ideas for prompts on key events, figures, and periods in U.S. history.", keywords: ["american history", "us history", "events", "figures", "periods"] },
+            { title: "World History", description: "Prompts for exploring global historical events and trends.", keywords: ["world history", "global", "events", "trends", "past"] },
+            { title: "Modern Art", description: "Ideas for prompts on modern art movements and famous artists.", keywords: ["modern art", "art movements", "artists", "painting", "sculpture"] },
+            { title: "Photography Composition", description: "Prompts for understanding and using composition rules like the rule of thirds.", keywords: ["photography", "composition", "rule of thirds", "visuals"] },
+            { title: "Drone Photography", description: "Ideas for drone photography techniques, locations, and safety.", keywords: ["drone photography", "drones", "aerial", "photos", "safety"] },
+            { title: "Videography", description: "Prompts for shooting and editing video, from short films to documentaries.", keywords: ["videography", "video", "editing", "filmmaking", "camera"] },
+            { title: "Graphic Design", description: "Ideas for logo design, branding, and visual identity.", keywords: ["graphic design", "logo", "branding", "visuals", "identity"] },
+            { title: "Digital Marketing", description: "Prompts for social media marketing, SEO, and email campaigns.", keywords: ["digital marketing", "seo", "social media", "email", "campaigns"] },
+            { title: "Content Creation", description: "Ideas for creating engaging content for blogs, social media, and podcasts.", keywords: ["content creation", "blogging", "social media", "podcasts", "youtube"] },
+            { title: "Search Engine Optimization (SEO)", description: "Prompts for optimizing websites and content for search engines.", keywords: ["seo", "search engine", "optimization", "ranking", "website"] },
+            { title: "Email Marketing", description: "Ideas for crafting effective email campaigns and newsletters.", keywords: ["email marketing", "email", "campaigns", "newsletter", "marketing"] },
+            { title: "Affiliate Marketing", description: "Prompts for affiliate marketing strategies, platforms, and niche selection.", keywords: ["affiliate marketing", "marketing", "affiliates", "niche", "products"] },
+            { title: "Business Strategy", description: "Ideas for developing a business plan, mission, and vision.", keywords: ["business strategy", "business plan", "mission", "vision", "startup"] },
+            { title: "Leadership", description: "Prompts for developing leadership skills, team management, and motivation.", keywords: ["leadership", "management", "team", "motivation", "skills"] },
+            { title: "Product Management", description: "Ideas for managing product lifecycles, features, and roadmaps.", keywords: ["product management", "product", "lifecycles", "features", "roadmap"] },
+            { title: "Supply Chain", description: "Prompts for optimizing supply chains, logistics, and inventory.", keywords: ["supply chain", "logistics", "inventory", "optimization", "business"] },
+            { title: "Finance 101", description: "Ideas for explaining basic financial concepts to beginners.", keywords: ["finance 101", "finance", "money", "basics", "beginner"] },
+            { title: "Stock Market", description: "Prompts about how the stock market works and common trading strategies.", keywords: ["stock market", "stocks", "trading", "investing", "market"] },
+            { title: "Real Estate Investing", description: "Ideas for real estate investment strategies and property management.", keywords: ["real estate", "investing", "property", "management", "finance"] },
+            { title: "Retirement Planning", description: "Prompts for calculating retirement needs and choosing the right accounts.", keywords: ["retirement", "planning", "401k", "pensions", "finance"] },
+            { title: "Tax Planning", description: "Ideas for minimizing taxes and understanding tax laws.", keywords: ["tax planning", "taxes", "tax laws", "finance", "strategy"] },
+            { title: "Personal Loans", description: "Prompts for understanding personal loans, interest rates, and repayment.", keywords: ["personal loans", "loans", "debt", "interest rates", "finance"] },
+            { title: "Homebrewing", description: "Ideas for brewing beer, wine, and other beverages at home.", keywords: ["homebrewing", "beer", "wine", "brewing", "drinks"] },
+            { title: "Gardening", description: "Prompts for growing vegetables, flowers, and herbs in your garden.", keywords: ["gardening", "vegetables", "flowers", "herbs", "plants"] },
+            { title: "Woodworking", description: "Ideas for woodworking projects, tools, and techniques.", keywords: ["woodworking", "wood", "projects", "tools", "crafts"] },
+            { title: "Knitting & Crocheting", description: "Prompts for knitting and crocheting patterns, stitches, and yarn types.", keywords: ["knitting", "crocheting", "patterns", "yarn", "crafts"] },
+            { title: "Pottery & Ceramics", description: "Ideas for pottery techniques, glazes, and creative projects.", keywords: ["pottery", "ceramics", "glazes", "art", "crafts"] },
+            { title: "Astronomy", description: "Prompts for observing constellations, planets, and celestial events.", keywords: ["astronomy", "constellations", "planets", "celestial", "space"] },
+            { title: "Space Exploration", description: "Ideas for future space missions, technology, and colonization.", keywords: ["space exploration", "nasa", "spacex", "missions", "colonization"] },
+            { title: "Rocketry", description: "Prompts for model rockets, rocket science, and propulsion.", keywords: ["rocketry", "rockets", "propulsion", "science"] },
+            { title: "Chemistry", description: "Ideas for explaining chemical reactions, elements, and compounds.", keywords: ["chemistry", "reactions", "elements", "compounds", "science"] },
+            { title: "Physics", description: "Prompts for exploring concepts like motion, energy, and relativity.", keywords: ["physics", "motion", "energy", "relativity", "science"] },
+            { title: "Biology", description: "Ideas for prompts on cells, genetics, and ecosystems.", keywords: ["biology", "cells", "genetics", "ecosystems", "science"] },
+            { title: "Genetics", description: "Prompts for understanding DNA, inherited traits, and genetic engineering.", keywords: ["genetics", "dna", "traits", "engineering", "science"] },
+            { title: "Ecology", description: "Ideas for prompts on environmental systems, conservation, and biodiversity.", keywords: ["ecology", "environment", "conservation", "biodiversity"] },
+            { title: "Climate Change", description: "Prompts for discussing the causes, effects, and solutions to climate change.", keywords: ["climate change", "environment", "solutions", "sustainability", "global warming"] },
+            { title: "Political Science", description: "Ideas for prompts on political theories, systems, and current events.", keywords: ["political science", "politics", "theories", "systems", "government"] },
+            { title: "Sociology", description: "Prompts for understanding social structures, norms, and behavior.", keywords: ["sociology", "social structures", "norms", "behavior"] },
+            { title: "Anthropology", description: "Ideas for exploring human cultures, history, and evolution.", keywords: ["anthropology", "culture", "history", "evolution", "human"] },
+            { title: "Economics", description: "Prompts for explaining economic principles, markets, and financial systems.", keywords: ["economics", "markets", "financial systems", "principles"] },
+            { title: "Law", description: "Ideas for prompts on legal concepts, court cases, and justice systems.", keywords: ["law", "legal", "court cases", "justice", "system"] },
+            { title: "Psychology", description: "Prompts for exploring human behavior, emotions, and the mind.", keywords: ["psychology", "behavior", "emotions", "mind", "human"] },
+            { title: "Cognitive Science", description: "Ideas for prompts on cognitive processes, learning, and memory.", keywords: ["cognitive science", "cognition", "learning", "memory", "mind"] },
+            { title: "Neuroscience", description: "Prompts for understanding the brain, neurons, and consciousness.", keywords: ["neuroscience", "brain", "neurons", "consciousness", "mind"] },
+            { title: "Moral Philosophy", description: "Ideas for exploring ethical dilemmas, right vs. wrong, and moral theories.", keywords: ["moral philosophy", "ethics", "dilemmas", "morality"] },
+            { title: "Metaphysics", description: "Prompts for discussing reality, existence, and the nature of being.", keywords: ["metaphysics", "reality", "existence", "philosophy"] },
+            { title: "Epistemology", description: "Ideas for prompts on knowledge, belief, and truth.", keywords: ["epistemology", "knowledge", "belief", "truth", "philosophy"] },
+            { title: "Logic", description: "Prompts for logical reasoning, fallacies, and formal arguments.", keywords: ["logic", "reasoning", "fallacies", "arguments"] },
+            { title: "Fictional Writing Prompts", description: "A massive list of fictional story ideas for all genres.", keywords: ["fictional writing", "story ideas", "fiction", "genres"] },
+            { title: "Non-Fictional Writing Prompts", description: "A huge list of non-fiction ideas for essays, articles, and reports.", keywords: ["non-fiction writing", "essays", "articles", "reports"] },
+            { title: "Poetry Prompts", description: "Ideas for writing poetry in various styles and on different themes.", keywords: ["poetry", "prompts", "styles", "themes", "verse"] },
+            { title: "Script Writing Prompts", description: "Prompts for writing screenplays, stage plays, and short films.", keywords: ["script writing", "screenplays", "plays", "short films"] },
+            { title: "Journaling Prompts", description: "Ideas for self-reflection, gratitude, and personal growth.", keywords: ["journaling", "self-reflection", "gratitude", "personal growth"] },
+            { title: "Lesson Plan Creation", description: "Prompts for creating detailed lesson plans for any subject and grade level.", keywords: ["lesson plan", "education", "teaching", "subjects", "grades"] },
+            { title: "Quiz & Exam Creation", description: "Ideas for generating questions and answers for quizzes and exams.", keywords: ["quiz", "exam", "questions", "answers", "education"] },
+            { title: "Study Guides", description: "Prompts for creating study guides, summaries, and key concepts.", keywords: ["study guides", "summary", "learning", "concepts"] },
+            { title: "Interactive Learning", description: "Ideas for creating interactive learning modules, games, and activities.", keywords: ["interactive learning", "games", "activities", "education"] },
+            { title: "Creative Story Prompts", description: "A massive list of creative story ideas for fiction writers.", keywords: ["creative story", "fiction", "stories", "writing"] },
+            { title: "Character Prompts", description: "Ideas for developing unique and interesting characters for your stories.", keywords: ["character", "development", "characters", "writing"] },
+            { title: "World-Building Prompts", description: "Prompts for creating detailed and believable fictional worlds.", keywords: ["world-building", "worlds", "fantasy", "sci-fi"] },
+            { title: "Plot Twist Prompts", description: "Ideas for unexpected plot twists and story turns.", keywords: ["plot twist", "plot", "story", "twist", "narrative"] }
+        ];
+
+        // Function to render all category cards from the data array
+        function renderCards(filteredCategories) {
+            const grid = document.getElementById('category-grid');
+            grid.innerHTML = ''; // Clear existing cards
+            filteredCategories.forEach((category, index) => {
+                const card = document.createElement('div');
+                card.className = "category-card rounded-lg relative";
+                card.style.animationDelay = `${index * 0.05}s`; // Faster animation for more cards
+                
+                const fileName = (category.title || 'Category')
+                    .trim()
+                    .replace(/[\s\-/]+/g, '_')
+                    .replace(/[^\w.]/g, '')
+                    .replace(/_+/g, '_') + ".html";
+    
+card.innerHTML = `
+                    <a href="${fileName}" class="block">
+                        <h2 class="text-xl font-bold mb-2">${category.title}</h2>
+                        <p class="text-sm text-secondary-text">${category.description}</p>
+                    </a>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // --- Search Logic with Debounce ---
+        let timeout = null;
+        function performSearch() {
+            clearTimeout(timeout);
+            timeout = setTimeout(() => {
+                const searchBar = document.getElementById('search-bar');
+                const searchFeedback = document.getElementById('search-feedback');
+                const searchTerm = searchBar.value.toLowerCase();
+                
+                if (searchTerm.trim() === '') {
+                    searchFeedback.innerText = '';
+                    searchFeedback.style.opacity = '0';
+                    renderCards(categories);
+                    return;
+                }
+                
+                searchFeedback.innerText = `Searching for "${searchTerm}"...`;
+                searchFeedback.style.opacity = '1';
+                
+                const filtered = categories.filter(category => {
+                    const titleMatch = category.title.toLowerCase().includes(searchTerm);
+                    const descriptionMatch = category.description.toLowerCase().includes(searchTerm);
+                    const keywordMatch = category.keywords.some(keyword => keyword.includes(searchTerm));
+                    return titleMatch || descriptionMatch || keywordMatch;
+                });
+
+                if (filtered.length > 0) {
+                    renderCards(filtered);
+                    searchFeedback.innerText = `Displaying ${filtered.length} result(s) for "${searchTerm}".`;
+                } else {
+                    renderCards([]);
+                    searchFeedback.innerText = `No results found for "${searchTerm}".`;
+                }
+            }, 300); // Debounce time in milliseconds
+        }
+
+        // --- Other Functions ---
+        function createParticle() {
+            const container = document.getElementById('particle-container');
+            const particle = document.createElement('div');
+            const size = Math.floor(Math.random() * 4) + 1;
+            const delay = Math.random() * 20;
+            const left = Math.random() * 100;
+
+            particle.classList.add('particle', `size-${size}`);
+            particle.style.left = `${left}vw`;
+            particle.style.animationDelay = `-${delay}s`;
+            container.appendChild(particle);
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const isWhiteMode = body.classList.toggle('white-mode');
+            const themeIcon = document.getElementById('theme-icon');
+            themeIcon.textContent = isWhiteMode ? '☀️' : '🌙';
+        }
+
+        window.onload = function() {
+            // Initiate particles
+            for (let i = 0; i < 20; i++) {
+                createParticle();
+            }
+            
+            document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+            document.getElementById('search-bar').addEventListener('input', performSearch);
+            
+            // Initial render of all cards
+            renderCards(categories);
+        };
+    </script>
+</body>
+</html>
