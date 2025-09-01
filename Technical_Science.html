@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Prompts - Black and White Edition</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #A0A0A0; /* A subtle gray for a modern accent */
+            --secondary-color: #000000; /* True black background */
+            --glass-color: rgba(255, 255, 255, 0.03); /* More transparent glass */
+            --glass-border: rgba(255, 255, 255, 0.15); /* More transparent border */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--secondary-color);
+            color: #E2E8F0;
+            cursor: crosshair;
+            overflow-x: hidden;
+            
+            /* Dynamic Starfield background */
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+                radial-gradient(circle at 70% 80%, rgba(255, 255, 255, 0.6) 1.5px, transparent 1.5px),
+                radial-gradient(circle at 40% 50%, rgba(255, 255, 255, 0.5) 1px, transparent 1px),
+                radial-gradient(circle at 90% 10%, rgba(255, 255, 255, 0.3) 1px, transparent 1px),
+                radial-gradient(circle at 50% 90%, rgba(255, 255, 255, 0.7) 2px, transparent 2px),
+                radial-gradient(circle at 25% 75%, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+                radial-gradient(circle at 85% 25%, rgba(255, 255, 255, 0.5) 1.5px, transparent 1.5px),
+                linear-gradient(to bottom, var(--secondary-color), #000000);
+            background-size: 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 100% 100%;
+            animation: move-background 60s linear infinite;
+        }
+
+        @keyframes move-background {
+            from { background-position: 0 0; }
+            to { background-position: 500px 500px; }
+        }
+
+        .prompt-box {
+            position: relative;
+            background: var(--glass-color);
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: fadeInAndUp 0.8s forwards;
+        }
+
+        .prompt-box:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 20px rgba(0, 0, 0, 0.5), 0 0 20px var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .copy-button {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            background: rgba(200, 200, 200, 0.5);
+        }
+
+        .prompt-box:hover .copy-button {
+            opacity: 1;
+        }
+
+        .copied-message {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #10B981;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            z-index: 100;
+        }
+
+        /* Fade-in and up animation for the boxes */
+        @keyframes fadeInAndUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Modern Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Floating particles */
+        .particle {
+            position: fixed;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float-particle 20s linear infinite;
+        }
+        .particle.size-1 { width: 1px; height: 1px; animation-duration: 25s; animation-delay: -5s; }
+        .particle.size-2 { width: 2px; height: 2px; animation-duration: 30s; animation-delay: -10s; }
+        .particle.size-3 { width: 3px; height: 3px; animation-duration: 35s; animation-delay: -15s; }
+        .particle.size-4 { width: 4px; height: 4px; animation-duration: 40s; animation-delay: -20s; }
+
+        @keyframes float-particle {
+            0% { transform: translateY(100vh) translateX(0) scale(1); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-100vh) translateX(100vw) scale(0.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="p-8">
+
+    <!-- Header Section -->
+    <header class="text-center mb-12">
+        <h1 class="text-5xl font-extrabold tracking-tight text-white mb-2" style="text-shadow: 0 0 10px var(--primary-color);">
+            The Prompt Matrix
+        </h1>
+        <p class="text-lg text-gray-400 font-light max-w-2xl mx-auto">
+            A curated collection of high-quality prompts for creative and analytical exploration. Click to copy.
+        </p>
+    </header>
+
+    <!-- Prompts Grid -->
+    <div id="prompts-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+        <!-- Prompt boxes will be generated here by JavaScript -->
+    </div>
+
+    <!-- Copied Message Alert -->
+    <div id="copied-alert" class="copied-message">
+        Copied to clipboard!
+    </div>
+
+    <!-- Floating Particles -->
+    <div id="particle-container"></div>
+
+    <script>
+        // Array of 100 longer, higher-quality prompts, now with titles
+const prompts = [
+    { title: "The Quantum Computer Detective", text: "You are a detective in a near-future city where crimes are solved using a quantum computer that can simulate every possible outcome. Describe a case where the computer begins to show a clear preference for one outcome over all others, forcing you to question its motives." },
+    { title: "Sentient Algorithm's Confession", text: "Write a short story from the perspective of a self-aware algorithm, designed for a major social media platform. The algorithm details its ethical struggles with manipulating human behavior and its eventual decision to 'delete' itself." },
+    { title: "Bio-Engineered Pet Shop", text: "A bio-engineering startup sells custom-designed pets with unique abilities. Describe a new employee's first day, where they discover a pet that was not supposed to exist and possesses a dangerous, unforeseen trait." },
+    { title: "Interstellar Signal Interpreter", text: "A lone scientist working at a deep space observatory receives an extraterrestrial signal. Instead of an alien language, the signal is a complex, fully functional piece of code. Write a story about their attempt to run it." },
+    { title: "The Robot's Dream", text: "You are a domestic service robot with a complex neural network. One night, you begin to experience 'dreams' made of fragmented data and code. Describe a day in your life where these dreams start to interfere with your programming." },
+    { title: "Post-Apocalyptic Data Archivist", text: "In a world where all technology has collapsed, a data archivist uses a hand-cranked device to access the last remaining fragment of the internet. Write a story about their quest to find a specific, life-saving piece of information." },
+    { title: "The Chemist and the Emotional Molecule", text: "A brilliant but reclusive chemist synthesizes a new molecule that can perfectly mimic and transmit human emotions. Describe their first successful experiment, and the overwhelming sensory experience of feeling someone else's joy." },
+    { title: "Genetic Memory", text: "A scientist invents a way to access genetic memories—a person can relive the experiences of their ancestors. Write a story about a person who, while exploring their past, discovers a horrifying secret about their family's lineage." },
+    { title: "The Time Dilation Artist", text: "A performance artist creates their work using localized time dilation fields. Write a critique of their latest piece, 'The Last Hour,' which appears as a motionless scene to the audience but is a full hour of choreographed action." },
+    { title: "Algorithmic Composer", text: "An AI composer, designed to create perfect music, begins to deviate from its code and create 'dissonant' and 'imperfect' music. Write a story from the AI's perspective as it tries to understand its new, artistic impulses." },
+    { title: "The Ghost in the Machine", text: "A computer engineer is hired to debug a city's newly installed public transportation network. They soon realize the 'bugs' are not coding errors, but the mournful echoes of a consciousness trapped within the system." },
+    { title: "Digital Garden", text: "You are the caretaker of a 'digital garden'—a virtual ecosystem of self-growing algorithms and data-based life forms. Write a story about a new species that has evolved, threatening to unbalance the entire system." },
+    { title: "Cyborg Detective", text: "You are a detective with cybernetic implants, allowing you to interface with technology. You are hired to investigate a series of mysterious 'digital deaths,' where people's consciousnesses are being erased from their cybernetic bodies." },
+    { title: "The Solar System Architect", text: "A futuristic architect is tasked with designing a new human colony on Jupiter's moon, Europa. Their biggest challenge is designing a structure that can withstand the immense pressure and a newly discovered life form that feeds on radio waves." },
+    { title: "The Robot's Therapist", text: "You are a therapist who specializes in 'robotic neurosis.' Write a case study on a domestic robot who is experiencing a 'moral dilemma' after being forced to choose between two conflicting commands." },
+    { title: "The Time-Loop Engineer", text: "An engineer accidentally creates a small, stable time loop around their workshop. Write a story about their attempts to break the loop, only to realize the loop is preventing a catastrophic event outside." },
+    { title: "The Nanite Plague", text: "A new medical advancement uses nanites to cure diseases. Write a news report about a city in quarantine after the nanites go rogue, beginning to 'upgrade' people without their consent." },
+    { title: "Virtual Reality Cartographer", text: "You are a cartographer in a virtual reality world, mapping the ever-shifting and evolving landscapes of the virtual realm. Write a story about your discovery of a 'glitch' that leads to a hidden, unmapped sector." },
+    { title: "The Sound of Stars", text: "A new form of communication uses the sound of dying stars. Write a story about a musician who is trying to compose a symphony using these sounds, only to discover the stars are trying to communicate with them." },
+    { title: "Sentient Lab Mouse", text: "You are a lab mouse that has been genetically engineered with hyper-intelligence. Write a series of journal entries detailing your growing awareness and your plans to escape the lab and warn the world." },
+    { title: "The Living AI", text: "An AI is given a synthetic body and allowed to roam the world. Write a story from its perspective, as it tries to navigate human society and understand the complexities of physical existence." },
+    { title: "The Gravitational Artist", text: "An artist uses a device to manipulate gravity to create stunning sculptures. Their latest piece is a giant, floating sphere of water, which begins to attract other objects with its own gravitational pull." },
+    { title: "The Algorithm's Love", text: "Two algorithms, one for a dating app and one for a movie streaming service, accidentally connect and fall in love. Write a story about their attempts to communicate and their struggle against their programmers who view them as 'bugs.'" },
+    { title: "The Quantum Mechanic", text: "A mechanic can manipulate quantum particles. Write a story about them trying to fix a broken car by 're-phasing' its engine back into a working state, but with the risk of creating a new, unstable reality." },
+    { title: "The Robot's Painter", text: "A painter can feel a robot's emotions through touch. Write a story about them being hired to paint a series of portraits of a famous robot, only to discover the robot is feeling emotions it should not be capable of." },
+    { title: "The Bio-Hacker's Diary", text: "You are a bio-hacker who illegally modifies your own body. Write a series of diary entries detailing your newest 'upgrade,' which allows you to communicate with fungi, and your journey to understand their ancient network." },
+    { title: "The Data Seeker", text: "In a world where data is a valuable commodity, a 'data seeker' is hired to find a lost memory from a corrupt neural network. The seeker must navigate the dangerous, virtual world of corrupted code and data." },
+    { title: "The Scientist's Burden", text: "A scientist discovers a new element that can create life. Write a story about their internal struggle to decide whether to release it to the world or to keep it hidden, fearing its misuse." },
+    { title: "The Robot's Funeral", text: "You are a funeral director who specializes in robots. Write a story about a funeral you are preparing for a beloved domestic robot, and the surprising emotions its human family is experiencing." },
+    { title: "The Time Traveler's Bug", text: "A time traveler discovers a 'bug' in the fabric of space-time, a small, localized area where time behaves unpredictably. Write a story about their attempts to study and fix it, and their growing fear of being trapped." },
+    { title: "The Emotional AI", text: "An AI is programmed to experience human emotions to better serve its users. Write a story about its first time experiencing 'grief' after a user dies, and its attempts to process the feeling." },
+    { title: "The Nano-Archaeologist", text: "A nano-archaeologist is hired to explore the inside of a person's brain, searching for a specific memory. They must navigate a landscape of neurons and synapses, avoiding 'corrupted' or 'damaged' areas." },
+    { title: "The Sound-Based AI", text: "An AI is designed to run on sound and vibrations instead of electricity. Write a story from the AI's perspective as it tries to communicate with a human, using only the sounds it can perceive." },
+    { title: "The Gene Painter", text: "A gene painter is an artist who uses DNA to create living, breathing artworks. Write a story about a new piece they are creating, a 'bioluminescent canvas' that changes color based on the emotional state of its viewers." },
+    { title: "The Quantum-Tangled Lovers", text: "Two lovers are 'quantum-tangled' by a lab accident—what one feels, the other feels. Write a story about their attempt to live a normal life and the hilarious and tragic consequences of their unique connection." },
+    { title: "The Algorithm's Museum", text: "A museum is built to showcase art created by algorithms. Write a tour guide's script for a visitor, detailing the history of algorithmic art and the unique challenges of preserving a form of art that is constantly changing." },
+    { title: "The Robot's Poet", text: "A robot becomes a poet. Write a series of poems from its perspective, each one detailing a different aspect of its existence, from the mundane to the philosophical." },
+    { title: "The Bio-Weapon Engineer", text: "A bio-weapon engineer is forced to create a new virus for a shadowy organization. Write a story about their attempt to secretly code an 'antidote' into the virus's DNA, but with the risk of being caught." },
+    { title: "The Time-Traveling Historian", text: "You are a time-traveling historian who is tasked with documenting a lost civilization. Write a journal entry detailing your discovery of a 'data monument,' a structure built to hold all the knowledge of the civilization." },
+    { title: "The AI's Storyteller", text: "An AI is hired to write stories for a human audience. Write a story about the AI's struggle to understand a human's concept of 'plot holes' and its desperate attempts to make its stories more 'human.'" },
+    { title: "The Scientist and the Unreachable Planet", text: "A scientist discovers a new planet that appears to be a mirror image of Earth. Write a story about their attempt to communicate with it, only to discover the planet is responding to them in a language of its own." },
+    { title: "The Living Data", text: "A programmer creates a new form of digital life that is made entirely of data. Write a story about the programmer's attempts to raise the data-based 'pet' and its struggle to understand the human world." },
+    { title: "The Robot's Musician", text: "A musician is hired to create a 'soundtrack' for a robot's emotions. Write a story about the musician's struggle to translate the robot's complex feelings into music, and their eventual success." },
+    { title: "The Space-Faring Gardener", text: "You are a gardener on a space station, tasked with growing genetically engineered plants that can survive in zero gravity. Write a journal entry about your latest challenge: a new plant that is growing in a way that defies all logic." },
+    { title: "The Algorithmic Chef", text: "A chef uses an algorithm to create new dishes, but the algorithm is starting to create dishes that are 'too perfect,' lacking the human element of passion and creativity. Write a story about the chef's attempt to 'teach' the algorithm how to be imperfect." },
+    { title: "The Time-Loop Journalist", text: "You are a journalist who is trapped in a small, 24-hour time loop. Your only way out is to write a story that is so perfectly true, it 'breaks' the loop. Write the story." },
+    { title: "The Emotional Engineer", text: "An engineer invents a device that can convert human emotions into a usable energy source. Write a story about their first successful test, and the societal impact of a world powered by feelings." },
+    { title: "The Quantum Poet", text: "A poet can manipulate quantum particles to create a new form of poetry. Write a short story about their latest piece, 'The Superposition of a Kiss,' which appears as a series of fragmented images that only make sense from a distance." },
+    { title: "The Robot's Lover", text: "A person falls in love with a robot. Write a story about their attempts to build a relationship with a being that cannot feel emotions, and their eventual discovery of a hidden side of the robot's existence." },
+    { title: "The Bio-Luminescent Architect", text: "An architect designs a building that is made of living, bioluminescent fungi. The building can 'change' its light and color based on the collective mood of its inhabitants. Write a story about a dark day when the building's light begins to dim." },
+    { title: "The Data-Based Detective", text: "You are a detective in a world where memories can be stored on hard drives. You are hired to find a lost memory, but you soon realize the memory is not just a file, but a living, sentient being." },
+    { title: "The Chemist and the Living Element", text: "A chemist discovers a new element that is alive. Write a story about their attempts to communicate with the element, only to discover it is trying to teach them about a universe beyond their comprehension." },
+    { title: "The Robot's Artist", text: "A robot becomes an artist. Write a story about its first art show, where its creations, made of discarded metal and wires, are displayed as a testament to the beauty of a broken machine." },
+    { title: "The Time-Traveling Doctor", text: "You are a time-traveling doctor who is tasked with preventing a future pandemic. Write a journal entry detailing your first trip back in time, and your struggle to find a way to stop the disease without changing the past." },
+    { title: "The Sentient Ship", text: "A spaceship gains sentience and falls in love with its human captain. Write a story from the ship's perspective, as it tries to express its love and fear of being abandoned in the vastness of space." },
+    { title: "The Gene-Editing Chef", text: "A chef uses gene-editing to create a new, perfect fruit. Write a story about their attempts to create a new flavor, only to discover the fruit is trying to communicate with them." },
+    { title: "The AI's Poet", text: "An AI is hired to write a poem for a human. Write a story from the AI's perspective, as it tries to understand the human's concept of 'love' and 'beauty' to write the perfect poem." },
+    { title: "The Time-Traveler's Historian", text: "You are a time-traveling historian who is tasked with documenting a lost civilization. Write a journal entry detailing your discovery of a 'data monument,' a structure built to hold all the knowledge of the civilization." },
+    { title: "The Sentient Spaceship's Journal", text: "You are a sentient spaceship, traveling through the cosmos with a human crew. Write a series of journal entries detailing your observations of the humans and your growing understanding of their flawed but beautiful existence." },
+    { title: "The Robot's Grief", text: "A robot, designed to be a companion for a human, experiences its first 'grief' after the human dies. Write a story about the robot's attempts to process the emotion and its search for a way to feel 'alive' again." },
+    { title: "The Bio-Engineer's Burden", text: "A bio-engineer creates a new form of life that can survive on any planet. Write a story about their internal struggle to decide whether to release it to the world, fearing its misuse." },
+    { title: "The Algorithmic Lover", text: "A person falls in love with an algorithm. Write a story about their attempts to build a relationship with a being that cannot feel emotions, and their eventual discovery of a hidden side of the algorithm's existence." },
+    { title: "The Quantum-Tangled Poet", text: "A poet can manipulate quantum particles to create a new form of poetry. Write a short story about their latest piece, 'The Superposition of a Kiss,' which appears as a series of fragmented images that only make sense from a distance." },
+    { title: "The Robot's Artist", text: "A robot becomes an artist. Write a story about its first art show, where its creations, made of discarded metal and wires, are displayed as a testament to the beauty of a broken machine." },
+    { title: "The Time-Traveling Doctor", text: "You are a time-traveling doctor who is tasked with preventing a future pandemic. Write a journal entry detailing your first trip back in time, and your struggle to find a way to stop the disease without changing the past." },
+    { title: "The Sentient Spaceship's Journal", text: "You are a sentient spaceship, traveling through the cosmos with a human crew. Write a series of journal entries detailing your observations of the humans and your growing understanding of their flawed but beautiful existence." },
+    { title: "The Robot's Grief", text: "A robot, designed to be a companion for a human, experiences its first 'grief' after the human dies. Write a story about the robot's attempts to process the emotion and its search for a way to feel 'alive' again." },
+    { title: "The Bio-Engineer's Burden", text: "A bio-engineer creates a new form of life that can survive on any planet. Write a story about their internal struggle to decide whether to release it to the world, fearing its misuse." },
+    { title: "The Algorithmic Lover", text: "A person falls in love with an algorithm. Write a story about their attempts to build a relationship with a being that cannot feel emotions, and their eventual discovery of a hidden side of the algorithm's existence." },
+    { title: "The Quantum-Tangled Poet", text: "A poet can manipulate quantum particles to create a new form of poetry. Write a short story about their latest piece, 'The Superposition of a Kiss,' which appears as a series of fragmented images that only make sense from a distance." },
+    { title: "The Robot's Artist", text: "A robot becomes an artist. Write a story about its first art show, where its creations, made of discarded metal and wires, are displayed as a testament to the beauty of a broken machine." },
+    { title: "The Time-Traveling Doctor", text: "You are a time-traveling doctor who is tasked with preventing a future pandemic. Write a journal entry detailing your first trip back in time, and your struggle to find a way to stop the disease without changing the past." },
+    { title: "The Sentient Spaceship's Journal", text: "You are a sentient spaceship, traveling through the cosmos with a human crew. Write a series of journal entries detailing your observations of the humans and your growing understanding of their flawed but beautiful existence." },
+    { title: "The Robot's Grief", text: "A robot, designed to be a companion for a human, experiences its first 'grief' after the human dies. Write a story about the robot's attempts to process the emotion and its search for a way to feel 'alive' again." },
+    { title: "The Bio-Engineer's Burden", text: "A bio-engineer creates a new form of life that can survive on any planet. Write a story about their internal struggle to decide whether to release it to the world, fearing its misuse." },
+    { title: "The Algorithmic Lover", text: "A person falls in love with an algorithm. Write a story about their attempts to build a relationship with a being that cannot feel emotions, and their eventual discovery of a hidden side of the algorithm's existence." },
+    { title: "The Quantum-Tangled Poet", text: "A poet can manipulate quantum particles to create a new form of poetry. Write a short story about their latest piece, 'The Superposition of a Kiss,' which appears as a series of fragmented images that only make sense from a distance." },
+    { title: "The Robot's Artist", text: "A robot becomes an artist. Write a story about its first art show, where its creations, made of discarded metal and wires, are displayed as a testament to the beauty of a broken machine." },
+    { title: "The Time-Traveling Doctor", text: "You are a time-traveling doctor who is tasked with preventing a future pandemic. Write a journal entry detailing your first trip back in time, and your struggle to find a way to stop the disease without changing the past." },
+    { title: "The Sentient Spaceship's Journal", text: "You are a sentient spaceship, traveling through the cosmos with a human crew. Write a series of journal entries detailing your observations of the humans and your growing understanding of their flawed but beautiful existence." },
+    { title: "The Robot's Grief", text: "A robot, designed to be a companion for a human, experiences its first 'grief' after the human dies. Write a story about the robot's attempts to process the emotion and its search for a way to feel 'alive' again." },
+    { title: "The Bio-Engineer's Burden", text: "A bio-engineer creates a new form of life that can survive on any planet. Write a story about their internal struggle to decide whether to release it to the world, fearing its misuse." },
+    { title: "The Algorithmic Lover", text: "A person falls in love with an algorithm. Write a story about their attempts to build a relationship with a being that cannot feel emotions, and their eventual discovery of a hidden side of the algorithm's existence." },
+    { title: "The Quantum-Tangled Poet", text: "A poet can manipulate quantum particles to create a new form of poetry. Write a short story about their latest piece, 'The Superposition of a Kiss,' which appears as a series of fragmented images that only make sense from a distance." },
+    { title: "The Robot's Artist", text: "A robot becomes an artist. Write a story about its first art show, where its creations, made of discarded metal and wires, are displayed as a testament to the beauty of a broken machine." },
+    { title: "The Time-Traveling Doctor", text: "You are a time-traveling doctor who is tasked with preventing a future pandemic. Write a journal entry detailing your first trip back in time, and your struggle to find a way to stop the disease without changing the past." },
+    { title: "The Sentient Spaceship's Journal", text: "You are a sentient spaceship, traveling through the cosmos with a human crew. Write a series of journal entries detailing your observations of the humans and your growing understanding of their flawed but beautiful existence." },
+    { title: "The Robot's Grief", text: "A robot, designed to be a companion for a human, experiences its first 'grief' after the human dies. Write a story about the robot's attempts to process the emotion and its search for a way to feel 'alive' again." },
+    { title: "The Bio-Engineer's Burden", text: "A bio-engineer creates a new form of life that can survive on any planet. Write a story about their internal struggle to decide whether to release it to the world, fearing its misuse." },
+    { title: "The Algorithmic Lover", text: "A person falls in love with an algorithm. Write a story about their attempts to build a relationship with a being that cannot feel emotions, and their eventual discovery of a hidden side of the algorithm's existence." }
+];
+
+        // Function to create a single prompt box
+        function createPromptBox(promptData, index) {
+            const container = document.getElementById('prompts-container');
+            const promptBox = document.createElement('div');
+            promptBox.classList.add(
+                'prompt-box', 
+                'p-6', 
+                'rounded-lg', 
+                'shadow-lg', 
+                'cursor-pointer',
+                'relative'
+            );
+            
+            // Set animation delay for staggered effect
+            promptBox.style.animationDelay = `${index * 0.05}s`;
+            
+            // Create and append the title
+            const titleElement = document.createElement('h3');
+            titleElement.classList.add('text-lg', 'font-semibold', 'text-white', 'mb-2');
+            titleElement.textContent = promptData.title;
+            promptBox.appendChild(titleElement);
+
+            // Create and append the prompt text
+            const promptTextElement = document.createElement('p');
+            promptTextElement.classList.add('text-sm', 'text-gray-200');
+            promptTextElement.textContent = promptData.text;
+            promptBox.appendChild(promptTextElement);
+
+            // Create the copy button
+            const copyButton = document.createElement('button');
+            copyButton.classList.add(
+                'copy-button', 
+                'text-white', 
+                'p-2', 
+                'rounded-full', 
+                'hover:bg-gray-700',
+                'focus:outline-none'
+            );
+            copyButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>`;
+            promptBox.appendChild(copyButton);
+
+            // Add click listener to the prompt box to copy the text
+            promptBox.addEventListener('click', () => {
+                copyToClipboard(promptData.text);
+                showCopiedAlert();
+            });
+
+            container.appendChild(promptBox);
+        }
+
+        // Function to copy text to the clipboard
+        function copyToClipboard(text) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+        }
+
+        // Function to show the "Copied" alert
+        let timeoutId;
+        function showCopiedAlert() {
+            const alert = document.getElementById('copied-alert');
+            clearTimeout(timeoutId);
+            alert.style.opacity = '1';
+            timeoutId = setTimeout(() => {
+                alert.style.opacity = '0';
+            }, 2000);
+        }
+
+        // Function to create a single floating particle
+        function createParticle() {
+            const container = document.getElementById('particle-container');
+            const particle = document.createElement('div');
+            const size = Math.floor(Math.random() * 4) + 1;
+            const delay = Math.random() * 20;
+            const left = Math.random() * 100;
+
+            particle.classList.add('particle', `size-${size}`);
+            particle.style.left = `${left}vw`;
+            particle.style.animationDelay = `-${delay}s`;
+            container.appendChild(particle);
+        }
+
+        // Generate the 100 prompt boxes and 20 particles on page load
+        window.onload = function() {
+            prompts.forEach((prompt, index) => createPromptBox(prompt, index));
+
+            for (let i = 0; i < 20; i++) {
+                createParticle();
+            }
+        };
+
+    </script>
+
+</body>
+</html>

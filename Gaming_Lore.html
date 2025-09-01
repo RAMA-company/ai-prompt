@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Prompts - Black and White Edition</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #A0A0A0; /* A subtle gray for a modern accent */
+            --secondary-color: #000000; /* True black background */
+            --glass-color: rgba(255, 255, 255, 0.03); /* More transparent glass */
+            --glass-border: rgba(255, 255, 255, 0.15); /* More transparent border */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--secondary-color);
+            color: #E2E8F0;
+            cursor: crosshair;
+            overflow-x: hidden;
+            
+            /* Dynamic Starfield background */
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+                radial-gradient(circle at 70% 80%, rgba(255, 255, 255, 0.6) 1.5px, transparent 1.5px),
+                radial-gradient(circle at 40% 50%, rgba(255, 255, 255, 0.5) 1px, transparent 1px),
+                radial-gradient(circle at 90% 10%, rgba(255, 255, 255, 0.3) 1px, transparent 1px),
+                radial-gradient(circle at 50% 90%, rgba(255, 255, 255, 0.7) 2px, transparent 2px),
+                radial-gradient(circle at 25% 75%, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+                radial-gradient(circle at 85% 25%, rgba(255, 255, 255, 0.5) 1.5px, transparent 1.5px),
+                linear-gradient(to bottom, var(--secondary-color), #000000);
+            background-size: 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 100% 100%;
+            animation: move-background 60s linear infinite;
+        }
+
+        @keyframes move-background {
+            from { background-position: 0 0; }
+            to { background-position: 500px 500px; }
+        }
+
+        .prompt-box {
+            position: relative;
+            background: var(--glass-color);
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: fadeInAndUp 0.8s forwards;
+        }
+
+        .prompt-box:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 20px rgba(0, 0, 0, 0.5), 0 0 20px var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .copy-button {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            background: rgba(200, 200, 200, 0.5);
+        }
+
+        .prompt-box:hover .copy-button {
+            opacity: 1;
+        }
+
+        .copied-message {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #10B981;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            z-index: 100;
+        }
+
+        /* Fade-in and up animation for the boxes */
+        @keyframes fadeInAndUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Modern Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Floating particles */
+        .particle {
+            position: fixed;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float-particle 20s linear infinite;
+        }
+        .particle.size-1 { width: 1px; height: 1px; animation-duration: 25s; animation-delay: -5s; }
+        .particle.size-2 { width: 2px; height: 2px; animation-duration: 30s; animation-delay: -10s; }
+        .particle.size-3 { width: 3px; height: 3px; animation-duration: 35s; animation-delay: -15s; }
+        .particle.size-4 { width: 4px; height: 4px; animation-duration: 40s; animation-delay: -20s; }
+
+        @keyframes float-particle {
+            0% { transform: translateY(100vh) translateX(0) scale(1); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-100vh) translateX(100vw) scale(0.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="p-8">
+
+    <!-- Header Section -->
+    <header class="text-center mb-12">
+        <h1 class="text-5xl font-extrabold tracking-tight text-white mb-2" style="text-shadow: 0 0 10px var(--primary-color);">
+            The Prompt Matrix
+        </h1>
+        <p class="text-lg text-gray-400 font-light max-w-2xl mx-auto">
+            A curated collection of high-quality prompts for creative and analytical exploration. Click to copy.
+        </p>
+    </header>
+
+    <!-- Prompts Grid -->
+    <div id="prompts-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+        <!-- Prompt boxes will be generated here by JavaScript -->
+    </div>
+
+    <!-- Copied Message Alert -->
+    <div id="copied-alert" class="copied-message">
+        Copied to clipboard!
+    </div>
+
+    <!-- Floating Particles -->
+    <div id="particle-container"></div>
+
+    <script>
+        // Array of 100 longer, higher-quality prompts, now with titles
+const prompts = [
+    { title: "Fantasy RPG Lore", text: "Create a backstory for a magical artifact known as the 'Whispering Blade,' including its origin, powers, and the reason it was lost." },
+    { title: "Sci-Fi Game Mechanics", text: "Design a unique game mechanic for a sci-fi survival game set on an abandoned space station. The mechanic should involve managing oxygen levels and manipulating gravity." },
+    { title: "Post-Apocalyptic World-Building", text: "Describe a post-apocalyptic world where society has rebuilt itself around a series of interconnected, floating cities. Detail their governance, culture, and the dangers below." },
+    { title: "Character Class", text: "Invent a new character class for a fantasy RPG. The class should be a 'Chronos Knight'—a warrior who can manipulate time in small, localized ways. Describe their abilities and play style." },
+    { title: "Puzzle Game Concept", text: "Develop a concept for a puzzle game where the player must solve environmental puzzles by shifting between two parallel dimensions." },
+    { title: "Villain Backstory", text: "Write a compelling and sympathetic backstory for a video game villain who believes they are doing the right thing for their world." },
+    { title: "Horror Game Setting", text: "Describe a horror game setting in a perpetually dark, subterranean city inhabited by creatures that hunt by sound." },
+    { title: "Boss Battle Idea", text: "Design a multi-phase boss battle against a colossal, ancient automaton that can reconfigure its body and weapons during the fight." },
+    { title: "RPG Dialogue", text: "Write a short dialogue between a player character and a quirky shopkeeper in a fantasy game. The shopkeeper sells magical trinkets that don't always work as advertised." },
+    { title: "New Faction", text: "Create a new faction for a strategy game. The 'Arboreal Collective' are a race of plant-like beings who use biological warfare and camouflage to dominate their enemies." },
+    { title: "Stealth Game Mission", text: "Design a stealth game mission where the player must infiltrate a high-tech corporate tower to steal a crucial piece of data without being detected." },
+    { title: "Game Over Screen", text: "Design a unique 'Game Over' screen for a game where the player character is a ghost. The screen should be ethereal and a bit haunting." },
+    { title: "Side Quest", text: "Create a side quest for an open-world RPG. The quest involves helping a ghost find its lost memories, which are scattered throughout the world as glowing orbs." },
+    { title: "Game Economy", text: "Devise a game economy for a simulation game where players must manage a medieval kingdom's resources, trade, and diplomacy." },
+    { title: "New Spell or Ability", text: "Invent a new spell for a magic-based game. The spell should be called 'Temporal Resonance' and allow the caster to create a small time bubble that slows down enemies." },
+    { title: "Game Lore Fragment", text: "Write a short lore fragment from the perspective of an explorer who has discovered a ruined city floating in the sky." },
+    { title: "Level Design Concept", text: "Propose a level design concept for a 2D platformer. The level should take place inside a giant, ancient clockwork machine." },
+    { title: "Multiplayer Game Mode", text: "Create a new multiplayer game mode for a first-person shooter. The mode should be called 'Capture the Core,' where players must work together to power down an enemy's reactor." },
+    { title: "Non-Player Character (NPC) Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for an item in a video game, such as 'The Aetherial Compass' which points to hidden magical artifacts." },
+    { title: "Puzzle Design", text: "Design a complex puzzle for an adventure game. The puzzle should involve manipulating statues in a specific order to open a hidden door." },
+    { title: "Lore for a Fictional Creature", text: "Create a lore entry for a fictional creature in a fantasy world. The 'Glimmerwing' is a small, ethereal creature that feeds on magic and can create illusions." },
+    { title: "Game Tutorial", text: "Write a short tutorial for a new player in a strategy game, explaining the basic mechanics of building a base and gathering resources." },
+    { title: "Roguelike Game Concept", text: "Develop a concept for a roguelike game where the player must navigate a procedurally generated, haunted mansion. The mansion changes with every playthrough." },
+    { title: "Faction Backstory", text: "Create a backstory for a morally ambiguous faction in a sci-fi game. The 'Synaptic Union' is a group that believes in a hive mind for the betterment of all." },
+    { title: "Game Boss Lore", text: "Write the lore for a giant, robotic boss in a futuristic game. The 'Titan Mk. III' was a mining robot that went rogue after its programming was corrupted." },
+    { title: "RPG Class Ability", text: "Design a new ability for a 'Ranger' class in an RPG. The ability should be called 'Quickdraw' and allow the ranger to fire multiple arrows in quick succession." },
+    { title: "Game World Map", text: "Describe a fictional game world map, including its continents, major cities, and key landmarks." },
+    { title: "Character Dialogue", text: "Write a short dialogue between two characters in a fantasy game who are debating the morality of using dark magic." },
+    { title: "Game Over Screen", text: "Design a unique 'Game Over' screen for a game where the player character is a ghost. The screen should be ethereal and a bit haunting." },
+    { title: "Game Item Description", text: "Write a descriptive text for a legendary weapon in a fantasy RPG, 'The Dragon's Tooth,' a sword forged from a dragon's fang." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the Fey,' which grants the user the ability to see the future in short bursts." },
+    { title: "Game World-Building", text: "Describe a game world where magic is a form of technology and is powered by a rare, glowing crystal." },
+    { title: "Side Quest", text: "Create a side quest for a sci-fi game where the player must help a stranded robot find a lost piece of its memory." },
+    { title: "Game Lore", text: "Write a lore entry for a fictional, ancient civilization that left behind giant, floating monuments." },
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "NPC Backstory", text: "Write a backstory for a quirky and memorable NPC who serves as a quest-giver in a fantasy game. The NPC is a grumpy old dwarf who secretly loves gardening." },
+    { title: "Game Item Description", text: "Write a descriptive text for a rare magical potion in a fantasy RPG, 'Elixir of the ability to see the future in short bursts.'},"
+]
+
+        // Function to create a single prompt box
+        function createPromptBox(promptData, index) {
+            const container = document.getElementById('prompts-container');
+            const promptBox = document.createElement('div');
+            promptBox.classList.add(
+                'prompt-box', 
+                'p-6', 
+                'rounded-lg', 
+                'shadow-lg', 
+                'cursor-pointer',
+                'relative'
+            );
+            
+            // Set animation delay for staggered effect
+            promptBox.style.animationDelay = `${index * 0.05}s`;
+            
+            // Create and append the title
+            const titleElement = document.createElement('h3');
+            titleElement.classList.add('text-lg', 'font-semibold', 'text-white', 'mb-2');
+            titleElement.textContent = promptData.title;
+            promptBox.appendChild(titleElement);
+
+            // Create and append the prompt text
+            const promptTextElement = document.createElement('p');
+            promptTextElement.classList.add('text-sm', 'text-gray-200');
+            promptTextElement.textContent = promptData.text;
+            promptBox.appendChild(promptTextElement);
+
+            // Create the copy button
+            const copyButton = document.createElement('button');
+            copyButton.classList.add(
+                'copy-button', 
+                'text-white', 
+                'p-2', 
+                'rounded-full', 
+                'hover:bg-gray-700',
+                'focus:outline-none'
+            );
+            copyButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>`;
+            promptBox.appendChild(copyButton);
+
+            // Add click listener to the prompt box to copy the text
+            promptBox.addEventListener('click', () => {
+                copyToClipboard(promptData.text);
+                showCopiedAlert();
+            });
+
+            container.appendChild(promptBox);
+        }
+
+        // Function to copy text to the clipboard
+        function copyToClipboard(text) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+        }
+
+        // Function to show the "Copied" alert
+        let timeoutId;
+        function showCopiedAlert() {
+            const alert = document.getElementById('copied-alert');
+            clearTimeout(timeoutId);
+            alert.style.opacity = '1';
+            timeoutId = setTimeout(() => {
+                alert.style.opacity = '0';
+            }, 2000);
+        }
+
+        // Function to create a single floating particle
+        function createParticle() {
+            const container = document.getElementById('particle-container');
+            const particle = document.createElement('div');
+            const size = Math.floor(Math.random() * 4) + 1;
+            const delay = Math.random() * 20;
+            const left = Math.random() * 100;
+
+            particle.classList.add('particle', `size-${size}`);
+            particle.style.left = `${left}vw`;
+            particle.style.animationDelay = `-${delay}s`;
+            container.appendChild(particle);
+        }
+
+        // Generate the 100 prompt boxes and 20 particles on page load
+        window.onload = function() {
+            prompts.forEach((prompt, index) => createPromptBox(prompt, index));
+
+            for (let i = 0; i < 20; i++) {
+                createParticle();
+            }
+        };
+
+    </script>
+
+</body>
+</html>

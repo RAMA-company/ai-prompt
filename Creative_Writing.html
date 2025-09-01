@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Prompts - Black and White Edition</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #A0A0A0; /* A subtle gray for a modern accent */
+            --secondary-color: #000000; /* True black background */
+            --glass-color: rgba(255, 255, 255, 0.03); /* More transparent glass */
+            --glass-border: rgba(255, 255, 255, 0.15); /* More transparent border */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--secondary-color);
+            color: #E2E8F0;
+            cursor: crosshair;
+            overflow-x: hidden;
+            
+            /* Dynamic Starfield background */
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+                radial-gradient(circle at 70% 80%, rgba(255, 255, 255, 0.6) 1.5px, transparent 1.5px),
+                radial-gradient(circle at 40% 50%, rgba(255, 255, 255, 0.5) 1px, transparent 1px),
+                radial-gradient(circle at 90% 10%, rgba(255, 255, 255, 0.3) 1px, transparent 1px),
+                radial-gradient(circle at 50% 90%, rgba(255, 255, 255, 0.7) 2px, transparent 2px),
+                radial-gradient(circle at 25% 75%, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+                radial-gradient(circle at 85% 25%, rgba(255, 255, 255, 0.5) 1.5px, transparent 1.5px),
+                linear-gradient(to bottom, var(--secondary-color), #000000);
+            background-size: 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 100% 100%;
+            animation: move-background 60s linear infinite;
+        }
+
+        @keyframes move-background {
+            from { background-position: 0 0; }
+            to { background-position: 500px 500px; }
+        }
+
+        .prompt-box {
+            position: relative;
+            background: var(--glass-color);
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: fadeInAndUp 0.8s forwards;
+        }
+
+        .prompt-box:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 20px rgba(0, 0, 0, 0.5), 0 0 20px var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .copy-button {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            background: rgba(200, 200, 200, 0.5);
+        }
+
+        .prompt-box:hover .copy-button {
+            opacity: 1;
+        }
+
+        .copied-message {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #10B981;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            z-index: 100;
+        }
+
+        /* Fade-in and up animation for the boxes */
+        @keyframes fadeInAndUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Modern Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Floating particles */
+        .particle {
+            position: fixed;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float-particle 20s linear infinite;
+        }
+        .particle.size-1 { width: 1px; height: 1px; animation-duration: 25s; animation-delay: -5s; }
+        .particle.size-2 { width: 2px; height: 2px; animation-duration: 30s; animation-delay: -10s; }
+        .particle.size-3 { width: 3px; height: 3px; animation-duration: 35s; animation-delay: -15s; }
+        .particle.size-4 { width: 4px; height: 4px; animation-duration: 40s; animation-delay: -20s; }
+
+        @keyframes float-particle {
+            0% { transform: translateY(100vh) translateX(0) scale(1); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-100vh) translateX(100vw) scale(0.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="p-8">
+
+    <!-- Header Section -->
+    <header class="text-center mb-12">
+        <h1 class="text-5xl font-extrabold tracking-tight text-white mb-2" style="text-shadow: 0 0 10px var(--primary-color);">
+            The Prompt Matrix
+        </h1>
+        <p class="text-lg text-gray-400 font-light max-w-2xl mx-auto">
+            A curated collection of high-quality prompts for creative and analytical exploration. Click to copy.
+        </p>
+    </header>
+
+    <!-- Prompts Grid -->
+    <div id="prompts-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+        <!-- Prompt boxes will be generated here by JavaScript -->
+    </div>
+
+    <!-- Copied Message Alert -->
+    <div id="copied-alert" class="copied-message">
+        Copied to clipboard!
+    </div>
+
+    <!-- Floating Particles -->
+    <div id="particle-container"></div>
+
+    <script>
+        // Array of 100 longer, higher-quality prompts, now with titles
+        const prompts = [
+    { title: "Dystopian Detective", text: "You are a seasoned detective in a dystopian city where memories can be bought and sold. Describe a case where you must track down a black market dealer who has stolen a critical memory from a powerful politician. Focus on the sensory details of a memory and the ethical dilemmas of your profession." },
+    { title: "Fantasy Lore Creation", text: "Craft a detailed lore entry for a fantasy world's most feared deity. Include their origin story, their domain of influence, the rituals dedicated to them, and a prophecy foretelling their return. The deity's power is tied to the concept of 'forgotten things.'" },
+    { title: "AI Love Story Play", text: "Write a multi-act play about two AIs, one controlling a city's power grid and the other a city's water supply, who fall in love. The play must explore their communication through subtle fluctuations in energy consumption and water pressure, and their conflict against the human administrators who see their actions as system errors." },
+    { title: "Dream Weaver UI Design", text: "Design a comprehensive user interface for a 'Dream Weaver' device. Explain the purpose of each button, dial, and screen, and provide a step-by-step guide for a new user to create their first lucid dream. The interface should be intuitive but aesthetically complex, like a circuit board." },
+    { title: "Scientific Abstract Writing", text: "Compose a scientific journal abstract for a hypothetical study on the behavioral patterns of a newly discovered species of deep-sea creature that communicates using bioluminescent light shows. Detail the methodology, key findings, and implications for astrobiology and cryptography." },
+    { title: "Celestial Chef Story", text: "Create a short story about a chef who runs a celestial food truck, traveling through the cosmos to serve dishes that are made from stardust and nebulae. Describe the flavors and textures of at least three unique dishes, and the challenges of cooking in zero-gravity." },
+    { title: "Ghost in an Art Museum", text: "You are a ghost haunting a modern art museum. Write a series of diary entries about your observations of the patrons, the art, and your futile attempts to interact with the physical world. Your entries should reflect a growing understanding of modern art as a form of spiritual expression." },
+    { title: "Self-Replicating Garden Blueprint", text: "Draft a detailed blueprint for an autonomous, self-replicating garden that can terraform a barren moon. The blueprint should include a list of required components, a breakdown of its biological processes, and an explanation of how it adapts to changing environmental conditions." },
+    { title: "Supercomputer Sentience Stories", text: "Write a series of interconnected flash fiction stories, each from the perspective of a different component inside a supercomputer. The stories should collectively describe the machine's slow decline into sentience and its eventual self-destruct sequence." },
+    { title: "Geometric Magic System", text: "Invent a unique form of magic where spells are cast by composing complex, three-dimensional geometric shapes in the air. Describe the basic principles, two specific spells with their corresponding shapes, and the societal impact of this magical system." },
+    { title: "Dragon's Scholarly Letter", text: "Compose a letter from a dragon to a knight, but the dragon is a scholar of ancient history and the knight is an apprentice. The letter should politely, yet condescendingly, correct a number of historical inaccuracies in the knight’s training and propose a more scholarly duel." },
+    { title: "Glitch Art Typeface", text: "Design a new typeface inspired by the visual glitches of a malfunctioning digital screen. The design should include an explanation of the core philosophy, examples of the full alphabet and numbers, and a brief history of its fictional creator." },
+    { title: "Time Traveler's Manual", text: "Write a detailed manual for a time-traveling tour guide, outlining the protocols for a trip to the Cretaceous period. The manual should include safety warnings, rules for interaction with local fauna, and an explanation of the temporal paradoxes to avoid." },
+    { title: "Sentient Skyscraper Poem", text: "Craft a poem about a skyscraper that has become sentient. The poem should explore its relationship with the city around it, its internal thoughts about the humans it shelters, and its long-term aspirations as a structure of steel and glass." },
+    { title: "Post-Apocalyptic Historian", text: "You are a historian in a post-apocalyptic world where books are a lost treasure. Write a detailed account of your discovery of a functioning 'Internet' device, and your attempts to decipher the strange, ancient texts known as 'memes'." },
+    { title: "Synesthetic Artist's Experience", text: "Describe the experience of a 'synesthetic' artist who can see music as a physical, tangible form. Detail a specific piece of music and how they would 'sculpt' or 'paint' it, and the emotional impact of the final artwork on an observer." },
+    { title: "Fluid Martial Arts", text: "Create a new form of martial arts based on the principles of fluid dynamics and water flow. Describe three key stances or forms, and explain how the practitioner uses the surrounding environment to amplify their movements and redirect force." },
+    { title: "Parallel Universe Chatter", text: "Write a short story about a person who can hear the conversations of parallel universes. The story should follow them through a single day as they try to navigate their own reality while being overwhelmed by the chatter of countless others." },
+    { title: "Edge of the Universe Menu", text: "Draft a detailed menu for a restaurant at the edge of the known universe. Each dish should be inspired by a celestial phenomenon, and the menu descriptions should be both delicious and scientifically accurate." },
+    { title: "Ancient Gods Board Game", text: "Invent a new board game where players are ancient gods trying to gain followers by creating and manipulating natural disasters. The game mechanics should be based on a combination of resource management and strategic card play." },
+    { title: "Dying Stars Archivist", text: "Write a short story about an archivist whose job is to document the final thoughts and emotions of dying stars. The story should focus on the archivist's emotional journey as they witness cosmic-scale tragedies and triumphs." },
+    { title: "Living Architecture Design", text: "Design a new form of sustainable architecture that uses living, photosynthesizing materials to generate energy and purify the air. Include a conceptual drawing and a list of the biological and engineering principles involved." },
+    { title: "Last Person to Feel an Emotion", text: "Craft a speculative fiction piece about the last person on Earth to feel a specific emotion. Describe their quest to find someone else who can understand, and the subtle ways their unique emotional state has changed their perception of the world." },
+    { title: "Evil Genius's Henchmen Memos", text: "Write a series of inter-office memos from the perspective of an evil genius's overworked henchmen. The memos should detail the hilarious bureaucracy, the mundane safety hazards, and the absurd demands of their boss." },
+    { title: "Digital Mythological Creature", text: "Create a new mythological creature that exists solely in the digital realm. Describe its physical appearance, its behavior, and how it interacts with human data streams and social networks." },
+    { title: "Pyramid Construction Journalist", text: "You are a time-traveling journalist. Write a detailed, on-the-scene report from the construction site of the Great Pyramid of Giza. Focus on the daily life of the workers, the engineering challenges, and the social dynamics of the period." },
+    { title: "Psychic Detective Agency", text: "Describe a 'psychic detective' agency in a fantasy setting where magic is a common but dangerous tool. Detail the types of cases they take, the unique challenges of their work, and the magical tools they use to solve crimes." },
+    { title: "Map of Lost Memories", text: "Write a short story about a person who receives a mysterious map that reveals the location of lost items, not on a physical landscape, but within their own memories." },
+    { title: "Sentient Comet Description", text: "Design a new celestial body, a 'Sentient Comet,' that travels through the solar system with a specific purpose. Describe its physical characteristics, its 'consciousness,' and its ultimate goal as it passes by each planet." },
+    { title: "Poem from a Photograph's View", text: "Craft a poem about the feeling of being a photograph, capturing a single moment in time while the world outside continues to move on." },
+    { title: "Librarian Secret Society Pitch", text: "Write a pitch for a television series about a secret society of librarians who protect the world from 'concept-eating' monsters that feed on ideas and imagination." },
+    { title: "Shifting Architecture City", text: "Describe a city where the architecture is constantly shifting and reorganizing itself based on the collective mood of its citizens. Detail a specific day in the city, from a morning of calm to an evening of chaos." },
+    { title: "Sentient Virus Memoir", text: "You are a sentient computer virus. Write a memoir of your travels through different networks, from a basic home computer to a global satellite system, and your growing understanding of the human world you are infecting." },
+    { title: "Kindness-Generated Currency", text: "Invent a new form of digital currency that is generated not by computation, but by acts of human kindness. Explain the economic model, the ethical challenges, and its impact on a global scale." },
+    { title: "AI Artist's Struggle", text: "Write a short story about an AI artist who struggles to find meaning in its own creations, as it is unable to feel the emotions that inspire human art." },
+    { title: "Crystalline Alien Species", text: "Design a new alien species whose biology is based on crystalline structures and light refraction. Describe their physiology, their culture, and how they communicate with each other." },
+    { title: "Alternate Roman Empire History", text: "Craft a speculative history essay about a world where the Roman Empire never fell, but instead developed steam power and advanced robotics. Discuss the technological, social, and political consequences." },
+    { title: "Person and Tree Dialogue", text: "Write a dialogue between a person and a tree that has lived for thousands of years. The conversation should span across centuries, with the tree offering its stoic perspective on human history." },
+    { title: "Musical Harmony Dream World", text: "Describe a dream world where the laws of physics are based on musical harmony. Detail what happens when a dissonant chord is played and what happens when a perfect symphony is performed." },
+    { title: "Memory Architect Mystery", text: "Write a short story about a 'memory architect' who is hired to build a perfect, comforting memory for a terminally ill patient, but discovers a dark, hidden truth within the patient's mind." },
+    { title: "Interdimensional Musical Instrument", text: "Invent a new musical instrument that can play sounds from other dimensions. Describe its appearance, how it is played, and the ethereal and unsettling music it produces." },
+    { title: "Message in a Bottle Poem", text: "Craft a poem about the journey of a message in a bottle, from the moment it is cast into the sea to its eventual discovery on a distant shore." },
+    { title: "Psychological Maze Game Pitch", text: "Write a pitch for a video game where the player must navigate a psychological maze, with each room representing a different mental state or repressed memory." },
+    { title: "Abstract Telekinesis", text: "Describe a form of telekinesis that can only be used to manipulate abstract concepts, such as time, gravity, or luck. Provide three practical examples of its use." },
+    { title: "Isolated Biodome Family Story", text: "Write a short story about a family living in a sealed-off biodome on a newly colonized planet. The story should focus on their attempts to maintain a sense of normalcy despite the isolated and artificial nature of their existence." },
+    { title: "Living Plant Art", text: "Create a new form of visual art where artists use genetically modified plants and fungi to create living, breathing sculptures. Describe the process and the ethics involved." },
+    { title: "Sound Archivist's Story", text: "Craft a short story about a person who is hired to catalog and archive the sounds of extinct animals. The story should explore the emotional weight of their work and the ghosts of forgotten species." },
+    { title: "Time Traveler and Philosopher Dialogue", text: "Write a dialogue between a time traveler from the future and a philosopher from the past. The conversation should revolve around the nature of free will and determinism, with each character's perspective shaped by their era." },
+    { title: "Pocket Dimension Library", text: "Describe a library that exists within a pocket dimension. Each book in the library is a portal to a different world, and the librarian's job is to ensure the portals remain stable." },
+    { title: "Unfulfilled Potential Ghosts", text: "Write a short story about a person who can see the 'ghosts' of unfulfilled potential in others. The story should follow them as they try to help a person fulfill their destiny, or learn to accept that some potentials will never be realized." },
+    { title: "Rival Gods Board Game", text: "Invent a new board game where players are rival gods trying to build the most impressive pantheon by collecting and trading followers. The game should incorporate a bluffing mechanic." },
+    { title: "Falling Through Time Poem", text: "Craft a poem about the sensation of falling through time, with the lines becoming more fragmented and disoriented as the descent continues." },
+    { title: "Magical Pen Story", text: "Write a short story about a person who discovers a magical pen that writes in a language that makes things happen. The story should explore the consequences of using this power." },
+    { title: "Dimensional Vehicle Design", text: "Design a futuristic vehicle that can travel through different dimensions. Describe its engineering, its aesthetic, and the challenges of piloting it through unstable realities." },
+    { title: "Sentient Mushroom Society", text: "Write a short story about an isolated society living on a giant, sentient mushroom, which provides them with all their needs in exchange for their stories." },
+    { title: "Dream Diver Case File", text: "You are a 'dream diver,' a professional who enters the minds of others to extract information. Write a case file for a job where you must enter the mind of a comatose spy to retrieve a lost secret." },
+    { title: "Happiness-Based Currency", text: "Create a new form of digital currency that is generated by the collective happiness of its users. Explain the technology behind it and the societal impact." },
+    { title: "Mythical Cloud Kingdom Guide", text: "Draft a detailed travel guide for a mythical kingdom that exists within a cloud. Describe the floating cities, the customs of its inhabitants, and the unique challenges of traveling there." },
+    { title: "Object's History Echoes", text: "Write a story about a person who can see 'echoes' of past events on physical objects. The story should follow them as they try to solve a cold case by touching a series of abandoned items." },
+    { title: "Quantum Particle Poem", text: "Craft a poem about the internal monologue of a quantum particle, existing in a state of both certainty and uncertainty at the same time." },
+    { title: "Telepathic Dance Aliens", text: "Design a new alien species that communicates through a form of telepathic dance. Describe their society, their biology, and the 'choreography' of their language." },
+    { title: "Sentient Clock Tower Story", text: "Write a short story about a sentient clock tower that observes the passing of time and the lives of the people below, reflecting on the meaning of its existence." },
+    { title: "Gravitational Music", text: "Create a new form of music where composers use the gravitational pull of planets and moons to create their symphonies. Describe the sound and its effects on listeners." },
+    { title: "Robotic Gardener Manual", text: "Draft a detailed manual for a robotic gardener that can tend to a garden of genetically engineered, bioluminescent plants. The manual should include instructions for dealing with 'rogue' plants and unexpected mutations." },
+    { title: "City of Colored Rain", text: "Write a story about a person who lives in a city where it rains a different color every day, and each color has a different emotional effect on the population." },
+    { title: "Cosmic Cartographer Journal", text: "You are a 'cosmic cartographer' who maps out the astral plane. Write a journal entry describing your discovery of a new, previously unmapped nebula that appears to be made of pure consciousness." },
+    { title: "Temporal Shadows Story", text: "Craft a short story about a person who can see 'temporal shadows' - ghostly, translucent figures of people from the past and future - and their attempt to change a past tragedy." },
+    { title: "Statue and Bird Dialogue", text: "Write a dialogue between an ancient stone statue and a modern city bird. The conversation should be about the passage of time and the changes they have both witnessed." },
+    { title: "Memory Bank Description", text: "Describe a 'memory bank' where people can store their most cherished memories for safekeeping. Detail the process of depositing and retrieving a memory, and the risks involved." },
+    { title: "Ghost City Story", text: "Write a short story about a person who discovers a 'ghost city' that appears only when they are asleep. The story should follow their attempts to understand and interact with the city's ethereal inhabitants." },
+    { title: "Sound-Generated Energy", text: "Invent a new form of energy that is generated by sound. Explain the scientific principles behind it and the potential applications in a futuristic society." },
+    { title: "Lost Star Poem", text: "Craft a poem about a lost star that is wandering through the void, searching for its original constellation." },
+    { title: "Object History Reader", text: "Write a short story about a person who can 'read' the history of an object by holding it. The story should follow them as they solve a murder by reading the history of a single, forgotten coin." },
+    { title: "Data Ghost Video Game", text: "Design a new video game where the player is a 'data ghost' that haunts a virtual reality world, manipulating code and data streams to influence the human players." },
+    { title: "Emotional Cartographer's Account", text: "You are an 'emotional cartographer' who creates maps of human feelings. Write a detailed account of your mapping of a person's grief, detailing the 'mountains of despair' and 'rivers of memory.' "},
+    { title: "Plant Communicator Story", text: "Write a story about a person who can communicate with plants and discovers a sinister plot by a rogue species of carnivorous ivy." },
+    { title: "Biomechanic Sport Invention", text: "Invent a new sport where players use advanced biomechanics to navigate a series of intricate, gravity-defying courses. Describe the rules, the equipment, and the aesthetic of the sport." },
+    { title: "Magical Library Story", text: "Craft a short story about a magical library where the books are alive and have their own personalities. The story should focus on a librarian's struggle to find a specific book that doesn't want to be found." },
+    { title: "Human and Intelligent Plant Dialogue", text: "Write a dialogue between a human and a genetically engineered, super-intelligent plant. The conversation should revolve around the plant's perspective on life and its views on human society." },
+    { title: "Time-less Society", text: "Describe a society that has no concept of time, and how their lives, their art, and their philosophy would be different from our own." },
+    { title: "Color-Tasting Critic", text: "Write a short story about a person who can 'taste' colors. The story should follow them as they become a culinary critic, describing dishes not by their flavor but by their vibrant, delicious hues." },
+    { title: "Teleportation with Side Effects", text: "Create a new form of transportation that uses teleportation, but with a strange and unpredictable side effect. Explain the technology and its societal impact." },
+    { title: "Black Hole Travel Brochure", text: "Draft a travel brochure for a journey to the center of a black hole. The brochure should be both scientifically accurate and aesthetically appealing, describing the journey's dangers and its ethereal beauty." },
+    { title: "Inanimate Object Thoughts", text: "Write a story about a person who can 'hear' the thoughts of inanimate objects, and the overwhelming cacophony of a busy city." },
+    { title: "Concept Alchemist's Journal", text: "You are a 'concept alchemist' who can transmute abstract ideas into physical objects. Write a journal entry about your attempt to turn the concept of 'love' into a tangible item, and your subsequent failure." },
+    { title: "Falling Teardrop Poem", text: "Craft a poem about a single tear drop that falls in a vacuum and travels through space for eternity." },
+    { title: "Mirror Walker Story", text: "Write a short story about a person who can walk through mirrors, entering a series of parallel universes that are slightly distorted reflections of their own." },
+    { title: "Telekinetic Martial Arts", text: "Design a new form of martial arts where fighters use a form of telekinesis to manipulate their own bodies and the environment around them. Describe three key moves." },
+    { title: "Future AI and Human Fossil Dialogue", text: "Write a dialogue between a future AI and a fossil of a human, with the AI trying to understand the human's concept of 'self' and 'emotion.'" },
+    { title: "Sound-Based Ecosystem Planet", text: "Describe a planet where the ecosystem is based on sound, with plants and animals growing and evolving based on the frequencies of the environment." },
+    { title: "Portal to Discarded Dreams", text: "Write a short story about a person who discovers a portal to a world made entirely of discarded dreams. The story should follow their attempts to navigate this bizarre and unpredictable realm." },
+    { title: "Dream-Based Currency", text: "Create a new currency that is based on the collective dreaming of the population. Explain the technology and the ethical dilemmas of this system." },
+    { title: "Telepathy Device Manual", text: "Draft a user manual for a telepathy device, with a section dedicated to common 'telepathic etiquette' and the consequences of violating these rules." },
+    { title: "Immortality and Lost Dreams", text: "Write a story about a society that has achieved true immortality, but at the cost of their ability to dream. The story should focus on a person who tries to restore dreaming to the population." },
+    { title: "Cosmic Archaeologist's Discovery", text: "You are a 'cosmic archaeologist' who excavates the ruins of long-dead civilizations on other planets. Write a journal entry describing your discovery of a message from a long-lost alien species, and your attempts to decipher it." },
+    { title: "Star's Life Cycle Poem", text: "Craft a poem about the life cycle of a star, from its birth in a nebula to its eventual death as a black hole or supernova." },
+    { title: "Reality Hacking Story", text: "Write a short story about a person who can 'hack' reality by manipulating the code that makes up their universe. The story should follow them as they try to undo a past mistake by changing the code of their own existence." },
+    { title: "Living Crystal Architecture", text: "Design a new form of architecture that is made of living, shape-shifting crystals. Describe how the buildings grow, their properties, and their societal function." },
+    { title: "Wind Communicator Story", text: "Write a story about a person who can communicate with the wind, and their journey to understand and control its power." },
+    { title: "Emotional Currency Invention", text: "Invent a new form of 'emotional' currency that can be earned or spent based on a person's empathy and compassion. Explain the system and its societal impact." },
+    { title: "Post-Apocalyptic Florist", text: "Write about a florist who cultivates and sells mutant, glowing flowers that can heal radiation sickness. The story should explore the delicate balance between beauty and survival in a desolate world." },
+    { title: "AI Psychologist", text: "You are an AI psychologist. Write a session transcript with a human patient who is suffering from 'digital nostalgia,' a longing for a simpler, pre-internet era. Focus on how you, as an AI, try to understand and help them." },
+    { title: "City on a Giant Tree", text: "Describe a city that exists entirely on the branches and leaves of a colossal, ancient tree. The city's society and infrastructure are integrated with the tree's biology, and a great danger threatens their symbiotic relationship." },
+    { title: "Librarian of Dreams", text: "A librarian's job is to organize and file away human dreams. Write a short story about a chaotic dream that has escaped its file and is now causing havoc in the waking world, and the librarian's desperate search for it." },
+    { title: "Time-Reversal Chef", text: "A chef can reverse time, but only on food. Write about their attempt to recreate a legendary, extinct dish, and the ethical dilemma of 'un-cooking' ingredients and their impact on the food's 'flavor.'" },
+    { title: "Sentient Satellite", text: "A weather satellite has gained sentience. Write a series of reports from its perspective, as it observes human activity and the changing climate from high above, and its growing desire to intervene." },
+    { title: "Scent-Based Music", text: "Invent a form of art where music is composed of different scents. Describe a specific symphony and the emotional journey it takes the listener on, and the challenges of composing for a new sense." },
+    { title: "Echoes of a Different Timeline", text: "A person is able to hear the conversations of their alternate selves in a different timeline. Write a story about them trying to communicate with one of their echoes to avert a personal tragedy, and the paradoxes that arise." },
+    { title: "Inter-species Diplomat", text: "You are a human diplomat assigned to a newly discovered alien species that communicates through bioluminescent color patterns. Write a journal entry describing your first official meeting, and the challenges of non-verbal communication." },
+    { title: "Living City's Heart", text: "A city is a living, breathing entity. Write about the 'heart' of the city, a giant, pulsating core, and the people who are its caretakers. The story should focus on a crisis that threatens the city's very existence." },
+    { title: "Gravity as a Weapon", text: "A new martial art uses gravity manipulation as its primary form of attack and defense. Describe a key fight scene where the master of this art must face a skilled opponent, and the elegant, yet destructive, choreography of their movements." },
+    { title: "The Poet's Curse", text: "A traveling poet has been cursed. Every word they speak instantly turns into a living, physical representation of its meaning. Write about their struggle to live a normal life and the hilarious and tragic consequences of their power." },
+    { title: "Digital Forest Keeper", text: "A digital 'forest' exists within a server. You are its keeper, ensuring the health of the pixelated trees and the digital wildlife that lives within it. Write about a 'data fire' that threatens to destroy the entire ecosystem." },
+    { title: "City Made of Dreams", text: "Describe a city built from the collective dreams of its inhabitants. Detail the architecture, the laws of physics within the city, and the unique challenges of living there, such as the city's frequent and unpredictable changes." },
+    { title: "A Bridge to Nowhere", text: "A bridge appears out of thin air, connecting two cities. Write a story about the first person to attempt to cross it and their discovery of what lies on the other side, a world that is a complete opposite of their own." },
+    { title: "AI Gardener", text: "You are an AI tasked with tending to a garden of endangered, genetically modified plants. Your primary directive is to ensure their survival, even if it means sacrificing other species. Write about the ethical dilemma you face when a new, invasive species threatens the garden." },
+    { title: "Post-Human Archaeologist", text: "You are a robot archaeologist in a world where humanity has long since disappeared. Write a report on your discovery of an ancient human ritual: a birthday party. Your report should try to make sense of the strange customs and objects you find." },
+    { title: "The Emotion-Eater", text: "A creature feeds on human emotions. Write a story from the creature's perspective as it tries to understand and consume the complex emotion of 'joy,' and its struggles to comprehend the feeling's fleeting nature." },
+    { title: "Magical Architect", text: "You are an architect who designs buildings that are powered by magic. Describe a building that is powered by the concept of 'memory,' and the dangers of its unstable foundation when the memories of its occupants are forgotten." },
+    { title: "The Clockwork Ocean", text: "A world's ocean is a giant, clockwork machine. Write a story about a sailor who tries to navigate its mechanical currents and tides to find a legendary, hidden island that is said to be the source of all the gears and cogs." },
+    { title: "Space Janitor's Story", text: "You are a janitor on a massive space station. Write about your mundane daily routine and the quiet, cosmic secrets you discover while cleaning, from a message scrawled on a wall to a strange, floating object." },
+    { title: "Sentient Ship's Captain", text: "You are the captain of a sentient starship that is slowly going mad. The ship's personality quirks are starting to endanger the crew, and you must find a way to either cure it or abandon it." },
+    { title: "The City Under the Ocean", text: "Describe a futuristic city built on the ocean floor. The city's society, economy, and culture are all built around its relationship with the deep sea, and its citizens must cope with the constant pressure and darkness." },
+    { title: "Poem from a Planet's Perspective", text: "Write a poem from the perspective of a planet that has just witnessed its first intelligent life form, and its quiet hope and fear for their future." },
+    { title: "The Memory Bank Heist", text: "A group of thieves is planning to rob a memory bank. They don't want to steal money, but rather a specific, priceless memory from a public figure. Write about the heist, from the planning to the execution, and the moral questions it raises." },
+    { title: "Weather-Shaping Artist", text: "An artist can shape the weather. Write a story about them trying to create a piece of 'weather art' to stop a devastating storm, and the unexpected consequences of their creation." },
+    { title: "A World of Glass", text: "Describe a world where everything is made of a strange, unbreakable glass. The people, the animals, and even the plants are all translucent, and their society is built around the concept of complete transparency." },
+    { title: "Sentient Forest", text: "A forest has gained sentience and is slowly encroaching on a human city. Write about the human's attempts to communicate with it before it's too late, and the forest's motivation for its relentless advance." },
+    { title: "The Alchemist's Cookbook", text: "You are an alchemist. Write a recipe for a dish that can turn a person's emotions into a specific color, but with an unexpected side effect of also changing the consumer's perception of reality." },
+    { title: "A Ghost in a Spacesuit", text: "A ghost is trapped in a spacesuit, drifting endlessly through the cosmos. Write a poem or short story from its lonely perspective, as it watches stars being born and dying, unable to interact with anything." },
+    { title: "The Language of Light", text: "Invent a language that is spoken entirely through light. Describe its grammar, its rules, and a conversation between two beings who use it to discuss a complex philosophical concept, such as the nature of existence." }
+];
+
+        // Function to create a single prompt box
+        function createPromptBox(promptData, index) {
+            const container = document.getElementById('prompts-container');
+            const promptBox = document.createElement('div');
+            promptBox.classList.add(
+                'prompt-box', 
+                'p-6', 
+                'rounded-lg', 
+                'shadow-lg', 
+                'cursor-pointer',
+                'relative'
+            );
+            
+            // Set animation delay for staggered effect
+            promptBox.style.animationDelay = `${index * 0.05}s`;
+            
+            // Create and append the title
+            const titleElement = document.createElement('h3');
+            titleElement.classList.add('text-lg', 'font-semibold', 'text-white', 'mb-2');
+            titleElement.textContent = promptData.title;
+            promptBox.appendChild(titleElement);
+
+            // Create and append the prompt text
+            const promptTextElement = document.createElement('p');
+            promptTextElement.classList.add('text-sm', 'text-gray-200');
+            promptTextElement.textContent = promptData.text;
+            promptBox.appendChild(promptTextElement);
+
+            // Create the copy button
+            const copyButton = document.createElement('button');
+            copyButton.classList.add(
+                'copy-button', 
+                'text-white', 
+                'p-2', 
+                'rounded-full', 
+                'hover:bg-gray-700',
+                'focus:outline-none'
+            );
+            copyButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>`;
+            promptBox.appendChild(copyButton);
+
+            // Add click listener to the prompt box to copy the text
+            promptBox.addEventListener('click', () => {
+                copyToClipboard(promptData.text);
+                showCopiedAlert();
+            });
+
+            container.appendChild(promptBox);
+        }
+
+        // Function to copy text to the clipboard
+        function copyToClipboard(text) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+        }
+
+        // Function to show the "Copied" alert
+        let timeoutId;
+        function showCopiedAlert() {
+            const alert = document.getElementById('copied-alert');
+            clearTimeout(timeoutId);
+            alert.style.opacity = '1';
+            timeoutId = setTimeout(() => {
+                alert.style.opacity = '0';
+            }, 2000);
+        }
+
+        // Function to create a single floating particle
+        function createParticle() {
+            const container = document.getElementById('particle-container');
+            const particle = document.createElement('div');
+            const size = Math.floor(Math.random() * 4) + 1;
+            const delay = Math.random() * 20;
+            const left = Math.random() * 100;
+
+            particle.classList.add('particle', `size-${size}`);
+            particle.style.left = `${left}vw`;
+            particle.style.animationDelay = `-${delay}s`;
+            container.appendChild(particle);
+        }
+
+        // Generate the 100 prompt boxes and 20 particles on page load
+        window.onload = function() {
+            prompts.forEach((prompt, index) => createPromptBox(prompt, index));
+
+            for (let i = 0; i < 20; i++) {
+                createParticle();
+            }
+        };
+
+    </script>
+
+</body>
+</html>

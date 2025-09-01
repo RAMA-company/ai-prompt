@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Prompts - Black and White Edition</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #A0A0A0; /* A subtle gray for a modern accent */
+            --secondary-color: #000000; /* True black background */
+            --glass-color: rgba(255, 255, 255, 0.03); /* More transparent glass */
+            --glass-border: rgba(255, 255, 255, 0.15); /* More transparent border */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--secondary-color);
+            color: #E2E8F0;
+            cursor: crosshair;
+            overflow-x: hidden;
+            
+            /* Dynamic Starfield background */
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+                radial-gradient(circle at 70% 80%, rgba(255, 255, 255, 0.6) 1.5px, transparent 1.5px),
+                radial-gradient(circle at 40% 50%, rgba(255, 255, 255, 0.5) 1px, transparent 1px),
+                radial-gradient(circle at 90% 10%, rgba(255, 255, 255, 0.3) 1px, transparent 1px),
+                radial-gradient(circle at 50% 90%, rgba(255, 255, 255, 0.7) 2px, transparent 2px),
+                radial-gradient(circle at 25% 75%, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+                radial-gradient(circle at 85% 25%, rgba(255, 255, 255, 0.5) 1.5px, transparent 1.5px),
+                linear-gradient(to bottom, var(--secondary-color), #000000);
+            background-size: 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 100% 100%;
+            animation: move-background 60s linear infinite;
+        }
+
+        @keyframes move-background {
+            from { background-position: 0 0; }
+            to { background-position: 500px 500px; }
+        }
+
+        .prompt-box {
+            position: relative;
+            background: var(--glass-color);
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: fadeInAndUp 0.8s forwards;
+        }
+
+        .prompt-box:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 20px rgba(0, 0, 0, 0.5), 0 0 20px var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .copy-button {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            background: rgba(200, 200, 200, 0.5);
+        }
+
+        .prompt-box:hover .copy-button {
+            opacity: 1;
+        }
+
+        .copied-message {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #10B981;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            z-index: 100;
+        }
+
+        /* Fade-in and up animation for the boxes */
+        @keyframes fadeInAndUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Modern Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Floating particles */
+        .particle {
+            position: fixed;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float-particle 20s linear infinite;
+        }
+        .particle.size-1 { width: 1px; height: 1px; animation-duration: 25s; animation-delay: -5s; }
+        .particle.size-2 { width: 2px; height: 2px; animation-duration: 30s; animation-delay: -10s; }
+        .particle.size-3 { width: 3px; height: 3px; animation-duration: 35s; animation-delay: -15s; }
+        .particle.size-4 { width: 4px; height: 4px; animation-duration: 40s; animation-delay: -20s; }
+
+        @keyframes float-particle {
+            0% { transform: translateY(100vh) translateX(0) scale(1); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-100vh) translateX(100vw) scale(0.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="p-8">
+
+    <!-- Header Section -->
+    <header class="text-center mb-12">
+        <h1 class="text-5xl font-extrabold tracking-tight text-white mb-2" style="text-shadow: 0 0 10px var(--primary-color);">
+            The Prompt Matrix
+        </h1>
+        <p class="text-lg text-gray-400 font-light max-w-2xl mx-auto">
+            A curated collection of high-quality prompts for creative and analytical exploration. Click to copy.
+        </p>
+    </header>
+
+    <!-- Prompts Grid -->
+    <div id="prompts-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+        <!-- Prompt boxes will be generated here by JavaScript -->
+    </div>
+
+    <!-- Copied Message Alert -->
+    <div id="copied-alert" class="copied-message">
+        Copied to clipboard!
+    </div>
+
+    <!-- Floating Particles -->
+    <div id="particle-container"></div>
+
+    <script>
+        // Array of 100 longer, higher-quality prompts, now with titles
+const prompts = [
+    { title: "Startup Elevator Pitch", text: "Create a one-minute elevator pitch for a sustainable fashion brand that uses recycled materials." },
+    { title: "Marketing Campaign for a New App", text: "Develop a three-phase marketing strategy for a mobile app that connects local artists with public spaces for murals." },
+    { title: "Financial Plan for a Food Truck", text: "Outline a detailed financial plan for a gourmet food truck specializing in vegan street food. Include startup costs, projected revenue, and a break-even analysis." },
+    { title: "Crisis Management Strategy", text: "A popular coffee chain is facing a boycott after a social media post from a disgruntled employee goes viral. Draft a public relations and crisis management strategy." },
+    { title: "Rebranding a Legacy Company", text: "A 50-year-old toy company needs to rebrand to appeal to a modern, tech-savvy generation. Create a new brand identity, including a tagline and a summary of the new vision." },
+    { title: "SEO Strategy for an E-commerce Site", text: "Propose an SEO strategy for a small business selling handmade ceramics online. Focus on long-tail keywords and content marketing." },
+    { title: "Investor Pitch Deck Summary", text: "Write a one-page summary for an investor pitch deck for a startup that uses AI to personalize educational content." },
+    { title: "Competitor Analysis", text: "Conduct a brief competitor analysis for a new subscription box service for dog owners. Identify two key competitors and their strengths and weaknesses." },
+    { title: "Social Media Content Calendar", text: "Create a one-week social media content calendar for a luxury travel agency, targeting platforms like Instagram and Pinterest." },
+    { title: "Market Entry Strategy", text: "A European tech company wants to enter the US market. Outline a go-to-market strategy, including key challenges and opportunities." },
+    { title: "Email Marketing Funnel", text: "Design a three-part email marketing funnel to convert blog readers into paying customers for an online course on digital photography." },
+    { title: "Sales Script", text: "Write a sales script for a B2B software company selling a project management tool to small and medium-sized businesses." },
+    { title: "Brand Partnership Proposal", text: "Draft a proposal for a brand partnership between a popular fitness app and a new health food brand." },
+    { title: "Product Launch Timeline", text: "Create a timeline for the launch of a new smartwatch, from the initial announcement to the first month of sales." },
+    { title: "Customer Loyalty Program", text: "Devise a customer loyalty program for a local independent bookstore to encourage repeat business." },
+    { title: "Website Usability Report", text: "Write a brief usability report for a prototype website for a non-profit organization focused on environmental conservation." },
+    { title: "Crowdfunding Campaign Page", text: "Draft the main copy for a crowdfunding campaign page on Kickstarter for a new board game." },
+    { title: "Content Marketing Plan", text: "Outline a content marketing plan for a personal finance blog. Include topics for blog posts, video ideas, and guest-posting opportunities." },
+    { title: "Pricing Strategy", text: "Determine a pricing strategy for a new SaaS product designed for graphic designers. Consider tiered pricing models." },
+    { title: "Annual Report Summary", text: "Write a compelling summary for an annual report, highlighting a company's achievements and future goals." },
+    { title: "Sponsorship Proposal", text: "Draft a sponsorship proposal for a technology conference, targeting potential corporate sponsors." },
+    { title: "Trade Show Strategy", text: "Plan a strategy for a small business exhibiting at a major trade show for the first time." },
+    { title: "Influencer Marketing Plan", text: "Create an influencer marketing plan for a new line of skincare products, focusing on micro-influencers." },
+    { title: "User Persona Development", text: "Create three detailed user personas for a new online learning platform for children." },
+    { title: "Product Naming and Tagline", text: "Brainstorm ten names and five taglines for a new brand of artisanal chocolate bars." },
+    { title: "Press Release", text: "Write a press release announcing the opening of a new, high-end restaurant in a major city." },
+    { title: "Business Plan Executive Summary", text: "Write an executive summary for a business plan for a service that provides on-demand dog walking." },
+    { title: "Market Research Survey Questions", text: "Develop ten survey questions to gather market research for a new line of eco-friendly cleaning products." },
+    { title: "Brand Voice Guidelines", text: "Create brand voice guidelines for a company that sells quirky and unique home decor." },
+    { title: "Affiliate Program Plan", text: "Outline the structure and benefits of an affiliate program for an online store that sells fitness equipment." },
+    { title: "Customer Onboarding Strategy", text: "Design a customer onboarding strategy for a new B2B software product, from sign-up to first use." },
+    { title: "E-commerce Website Copy", text: "Write compelling copy for the homepage and 'About Us' page of a website selling vintage clothing." },
+    { title: "Lead Generation Campaign", text: "Plan a lead generation campaign for a real estate agency, using social media ads and a landing page." },
+    { title: "Sales Funnel Visualization", text: "Describe the stages of a sales funnel for a high-ticket coaching program." },
+    { title: "Investor Relations Communication Plan", text: "Create a communication plan for a public company to keep its investors informed about a new acquisition." },
+    { title: "User Interface (UI) Critique", text: "Provide a critique of the UI for a popular music streaming app, suggesting three areas for improvement." },
+    { title: "Corporate Social Responsibility (CSR) Initiative", text: "Propose a new CSR initiative for a large technology company that aligns with its brand values." },
+    { title: "Event Promotion Plan", text: "Develop a promotional plan for a large-scale music festival. Include pre-event, during-event, and post-event strategies." },
+    { title: "Customer Service Policy", text: "Draft a customer service policy for an online business that sells custom-made goods." },
+    { title: "Business Expansion Plan", text: "Outline a plan for a successful local bakery to open a second location in a new neighborhood." },
+    { title: "Product Positioning Statement", text: "Write a product positioning statement for a new energy drink that uses natural ingredients." },
+    { title: "Public Relations Strategy", text: "Create a public relations strategy for a new art gallery opening, focusing on media outreach and community engagement." },
+    { title: "Website Content Audit", text: "Describe the process of a website content audit for a corporate website with hundreds of pages." },
+    { title: "Sales Incentive Program", text: "Design a sales incentive program for a team of ten sales representatives to boost motivation and performance." },
+    { title: "Brand Story", text: "Write a compelling brand story for a company that sells eco-friendly backpacks, focusing on its origin and mission." },
+    { title: "Customer Segmentation Report", text: "Create a report that segments the customers of a popular fast-food chain based on their purchasing habits." },
+    { title: "Email Newsletter Template", text: "Design a template and write sample content for a weekly email newsletter for a travel blog." },
+    { title: "Digital Marketing Budget Allocation", text: "Propose how a small business should allocate its digital marketing budget across different channels (e.g., social media ads, search ads, email)." },
+    { title: "Viral Marketing Campaign Idea", text: "Brainstorm an idea for a viral marketing campaign for a new streaming service." },
+    { title: "Landing Page Copy", text: "Write the copy for a landing page designed to get sign-ups for a free webinar on financial literacy." },
+    { title: "Client Proposal", text: "Draft a proposal for a freelance graphic designer to a potential new client who needs a new logo and branding materials." },
+    { title: "Brand Style Guide", text: "Outline the key elements that should be included in a comprehensive brand style guide." },
+    { title: "Event Sponsorship Pitch", text: "Write a pitch to a major corporation for sponsoring a local community art event." },
+    { title: "Subscription Model Analysis", text: "Analyze the pros and cons of implementing a subscription model for a successful coffee shop." },
+    { title: "User Experience (UX) Flow", text: "Map out the user experience flow for a user trying to book a restaurant reservation through a new app." },
+    { title: "Media Kit", text: "Create a one-page media kit for a popular food blogger." },
+    { title: "Business Plan SWOT Analysis", text: "Conduct a SWOT analysis for a new consulting business specializing in remote work productivity." },
+    { title: "Email Subject Lines", text: "Write five catchy email subject lines for a sale on a new line of sustainable home goods." },
+    { title: "Podcast Sponsorship Agreement", text: "Draft the key terms for a sponsorship agreement between a podcast and a tech company." },
+    { title: "Employee Training Manual", text: "Write a section of an employee training manual on how to handle customer complaints for a retail store." },
+    { title: "Annual Marketing Plan", text: "Outline the key components of an annual marketing plan for a small business, including budget and goals." },
+    { title: "Brand Mascot Concept", text: "Develop a concept for a brand mascot for a children's breakfast cereal brand. Include its personality and appearance." },
+    { title: "Customer Journey Map", text: "Create a customer journey map for a user purchasing a custom-built computer online, from initial interest to post-purchase support." },
+    { title: "Influencer Outreach Email", text: "Write a compelling and personalized email to an influencer, proposing a collaboration for a new product launch." },
+    { title: "Corporate Blog Post Idea", text: "Brainstorm ten blog post ideas for a corporate blog that focuses on data analytics." },
+    { title: "Sales Presentation", text: "Create a concise, five-slide sales presentation for a new AI-powered recruiting tool." },
+    { title: "Marketing Strategy for a Non-profit", text: "Design a marketing strategy for a non-profit organization aiming to increase donations and volunteer sign-ups." },
+    { title: "Website Redesign Brief", text: "Write a creative brief for a website redesign project for a university's admissions page." },
+    { title: "Social Media Campaign for a Cause", text: "Develop a social media campaign to raise awareness for a social justice issue. Include a hashtag and key messages." },
+    { title: "UX Writing for a Mobile App", text: "Rewrite the button text and error messages for a mobile banking app to be more user-friendly." },
+    { title: "Affiliate Marketing Strategy", text: "Outline a strategy for using affiliate marketing to grow a fitness supplement brand." },
+    { title: "Brand Voice Exercise", text: "Write a short paragraph about a product in three different brand voices: fun and quirky, serious and professional, and compassionate and caring." },
+    { title: "Market Feasibility Study", text: "Conduct a brief market feasibility study for a new co-working space in a suburban area." },
+    { title: "Customer Success Plan", text: "Create a customer success plan for a new software product to ensure user satisfaction and retention." },
+    { title: "Public Service Announcement (PSA)", text: "Write a script for a 30-second PSA about the importance of mental health." },
+    { title: "Annual Event Plan", text: "Plan an annual company-wide event, including a theme, budget, and a list of activities." },
+    { title: "Marketing Persona", text: "Develop a detailed marketing persona for a target audience member of a luxury car brand." },
+    { title: "Sponsorship Deck", text: "Create a sponsorship deck for a local sports team, highlighting the benefits for potential sponsors." },
+    { title: "Product Management Strategy", text: "Outline a product management strategy for a mobile gaming company, including how to handle updates and new features." },
+    { title: "User Interface (UI) Mockup Concept", text: "Describe the concept for a UI mockup for a new smart home app that controls lighting and temperature." },
+    { title: "Email Marketing Automation", text: "Plan an email marketing automation sequence for a user who has abandoned their shopping cart on an e-commerce site." },
+    { title: "Market Segmentation", text: "Describe how to segment the market for a new line of plant-based snacks." },
+    { title: "Brand Tagline Brainstorm", text: "Brainstorm ten taglines for a coffee shop that emphasizes community and quality." },
+    { title: "Go-to-Market Strategy for a Service", text: "Outline a go-to-market strategy for a new professional consulting service." },
+    { title: "Client Feedback Survey", text: "Create a short survey to gather feedback from clients after they've completed a project with your agency." },
+    { title: "Website Copy for a Landing Page", text: "Write the copy for a landing page designed to capture email sign-ups for a fitness newsletter." },
+    { title: "Affiliate Marketing Plan", text: "Outline a strategy for using affiliate marketing to grow a fitness supplement brand." },
+    { title: "Brand Voice Exercise", text: "Write a short paragraph about a product in three different brand voices: fun and quirky, serious and professional, and compassionate and caring." },
+    { title: "Market Feasibility Study", text: "Conduct a brief market feasibility study for a new co-working space in a suburban area." },
+    { title: "Customer Success Plan", text: "Create a customer success plan for a new software product to ensure user satisfaction and retention." },
+    { title: "Public Service Announcement (PSA)", text: "Write a script for a 30-second PSA about the importance of mental health." },
+    { title: "Annual Event Plan", text: "Plan an annual company-wide event, including a theme, budget, and a list of activities." },
+    { title: "Marketing Persona", text: "Develop a detailed marketing persona for a target audience member of a luxury car brand." },
+    { title: "Sponsorship Deck", text: "Create a sponsorship deck for a local sports team, highlighting the benefits for potential sponsors." },
+    { title: "Product Management Strategy", text: "Outline a product management strategy for a mobile gaming company, including how to handle updates and new features." },
+    { title: "User Interface (UI) Mockup Concept", text: "Describe the concept for a UI mockup for a new smart home app that controls lighting and temperature." },
+    { title: "Email Marketing Automation", text: "Plan an email marketing automation sequence for a user who has abandoned their shopping cart on an e-commerce site." },
+    { title: "Market Segmentation", text: "Describe how to segment the market for a new line of plant-based snacks." },
+    { title: "Brand Tagline Brainstorm", text: "Brainstorm ten taglines for a coffee shop that emphasizes community and quality." },
+    { title: "Go-to-Market Strategy for a Service", text: "Outline a go-to-market strategy for a new professional consulting service." },
+    { title: "Client Feedback Survey", text: "Create a short survey to gather feedback from clients after they've completed a project with your agency." },
+    { title: "Website Copy for a Landing Page", text: "Write the copy for a landing page designed to capture email sign-ups for a fitness newsletter." },
+    { title: "Brand Audit Report", text: "Write a report on the current state of a fictional brand, identifying its strengths and weaknesses." },
+    { title: "Public Speaking Script", text: "Write a five-minute public speaking script for a business leader to introduce a new product at a conference." },
+    { title: "Market Research Report", text: "Summarize the key findings from a market research report on the electric vehicle industry." },
+    { title: "Content Strategy for a B2B Company", text: "Develop a content strategy for a B2B company that sells cybersecurity software. Focus on white papers and case studies." },
+    { title: "Business Pitch to a Bank", text: "Write a persuasive pitch to a bank manager to secure a business loan for a new fitness studio." },
+    { title: "Social Media Ad Copy", text: "Write three different ad copies for a social media campaign promoting a new online course on gardening." },
+    { title: "Brand Archetype Analysis", text: "Analyze a well-known brand and determine its brand archetype, and explain why it is effective." },
+    { title: "Product Road Map", text: "Create a simple product road map for a mobile gaming app, outlining future updates and features over the next year." },
+    { title: "Annual Marketing Budget", text: "Create a detailed annual marketing budget for a small business with a mix of digital and traditional advertising." },
+    { title: "Email Nurture Campaign", text: "Plan a six-part email nurture campaign for new subscribers to an investment newsletter." },
+    { title: "Sales Presentation Deck", text: "Outline the content for a sales presentation deck for a new AI-powered customer service platform." },
+    { title: "Product Description Copy", text: "Write two compelling product descriptions for a new line of gourmet coffee beans." }
+];
+
+
+        // Function to create a single prompt box
+        function createPromptBox(promptData, index) {
+            const container = document.getElementById('prompts-container');
+            const promptBox = document.createElement('div');
+            promptBox.classList.add(
+                'prompt-box', 
+                'p-6', 
+                'rounded-lg', 
+                'shadow-lg', 
+                'cursor-pointer',
+                'relative'
+            );
+            
+            // Set animation delay for staggered effect
+            promptBox.style.animationDelay = `${index * 0.05}s`;
+            
+            // Create and append the title
+            const titleElement = document.createElement('h3');
+            titleElement.classList.add('text-lg', 'font-semibold', 'text-white', 'mb-2');
+            titleElement.textContent = promptData.title;
+            promptBox.appendChild(titleElement);
+
+            // Create and append the prompt text
+            const promptTextElement = document.createElement('p');
+            promptTextElement.classList.add('text-sm', 'text-gray-200');
+            promptTextElement.textContent = promptData.text;
+            promptBox.appendChild(promptTextElement);
+
+            // Create the copy button
+            const copyButton = document.createElement('button');
+            copyButton.classList.add(
+                'copy-button', 
+                'text-white', 
+                'p-2', 
+                'rounded-full', 
+                'hover:bg-gray-700',
+                'focus:outline-none'
+            );
+            copyButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>`;
+            promptBox.appendChild(copyButton);
+
+            // Add click listener to the prompt box to copy the text
+            promptBox.addEventListener('click', () => {
+                copyToClipboard(promptData.text);
+                showCopiedAlert();
+            });
+
+            container.appendChild(promptBox);
+        }
+
+        // Function to copy text to the clipboard
+        function copyToClipboard(text) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+        }
+
+        // Function to show the "Copied" alert
+        let timeoutId;
+        function showCopiedAlert() {
+            const alert = document.getElementById('copied-alert');
+            clearTimeout(timeoutId);
+            alert.style.opacity = '1';
+            timeoutId = setTimeout(() => {
+                alert.style.opacity = '0';
+            }, 2000);
+        }
+
+        // Function to create a single floating particle
+        function createParticle() {
+            const container = document.getElementById('particle-container');
+            const particle = document.createElement('div');
+            const size = Math.floor(Math.random() * 4) + 1;
+            const delay = Math.random() * 20;
+            const left = Math.random() * 100;
+
+            particle.classList.add('particle', `size-${size}`);
+            particle.style.left = `${left}vw`;
+            particle.style.animationDelay = `-${delay}s`;
+            container.appendChild(particle);
+        }
+
+        // Generate the 100 prompt boxes and 20 particles on page load
+        window.onload = function() {
+            prompts.forEach((prompt, index) => createPromptBox(prompt, index));
+
+            for (let i = 0; i < 20; i++) {
+                createParticle();
+            }
+        };
+
+    </script>
+
+</body>
+</html>

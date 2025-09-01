@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Prompts - Black and White Edition</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #A0A0A0; /* A subtle gray for a modern accent */
+            --secondary-color: #000000; /* True black background */
+            --glass-color: rgba(255, 255, 255, 0.03); /* More transparent glass */
+            --glass-border: rgba(255, 255, 255, 0.15); /* More transparent border */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--secondary-color);
+            color: #E2E8F0;
+            cursor: crosshair;
+            overflow-x: hidden;
+            
+            /* Dynamic Starfield background */
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+                radial-gradient(circle at 70% 80%, rgba(255, 255, 255, 0.6) 1.5px, transparent 1.5px),
+                radial-gradient(circle at 40% 50%, rgba(255, 255, 255, 0.5) 1px, transparent 1px),
+                radial-gradient(circle at 90% 10%, rgba(255, 255, 255, 0.3) 1px, transparent 1px),
+                radial-gradient(circle at 50% 90%, rgba(255, 255, 255, 0.7) 2px, transparent 2px),
+                radial-gradient(circle at 25% 75%, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+                radial-gradient(circle at 85% 25%, rgba(255, 255, 255, 0.5) 1.5px, transparent 1.5px),
+                linear-gradient(to bottom, var(--secondary-color), #000000);
+            background-size: 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 100% 100%;
+            animation: move-background 60s linear infinite;
+        }
+
+        @keyframes move-background {
+            from { background-position: 0 0; }
+            to { background-position: 500px 500px; }
+        }
+
+        .prompt-box {
+            position: relative;
+            background: var(--glass-color);
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: fadeInAndUp 0.8s forwards;
+        }
+
+        .prompt-box:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 20px rgba(0, 0, 0, 0.5), 0 0 20px var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .copy-button {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            background: rgba(200, 200, 200, 0.5);
+        }
+
+        .prompt-box:hover .copy-button {
+            opacity: 1;
+        }
+
+        .copied-message {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #10B981;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            z-index: 100;
+        }
+
+        /* Fade-in and up animation for the boxes */
+        @keyframes fadeInAndUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Modern Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Floating particles */
+        .particle {
+            position: fixed;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float-particle 20s linear infinite;
+        }
+        .particle.size-1 { width: 1px; height: 1px; animation-duration: 25s; animation-delay: -5s; }
+        .particle.size-2 { width: 2px; height: 2px; animation-duration: 30s; animation-delay: -10s; }
+        .particle.size-3 { width: 3px; height: 3px; animation-duration: 35s; animation-delay: -15s; }
+        .particle.size-4 { width: 4px; height: 4px; animation-duration: 40s; animation-delay: -20s; }
+
+        @keyframes float-particle {
+            0% { transform: translateY(100vh) translateX(0) scale(1); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-100vh) translateX(100vw) scale(0.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="p-8">
+
+    <!-- Header Section -->
+    <header class="text-center mb-12">
+        <h1 class="text-5xl font-extrabold tracking-tight text-white mb-2" style="text-shadow: 0 0 10px var(--primary-color);">
+            The Prompt Matrix
+        </h1>
+        <p class="text-lg text-gray-400 font-light max-w-2xl mx-auto">
+            A curated collection of high-quality prompts for creative and analytical exploration. Click to copy.
+        </p>
+    </header>
+
+    <!-- Prompts Grid -->
+    <div id="prompts-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+        <!-- Prompt boxes will be generated here by JavaScript -->
+    </div>
+
+    <!-- Copied Message Alert -->
+    <div id="copied-alert" class="copied-message">
+        Copied to clipboard!
+    </div>
+
+    <!-- Floating Particles -->
+    <div id="particle-container"></div>
+
+    <script>
+        // Array of 100 longer, higher-quality prompts, now with titles
+const prompts = [
+    { title: "Character Design", text: "Design a character who is a 'sentient library'—a being made of books and words. Describe their appearance, personality, and abilities." },
+    { title: "Album Art Concept", text: "Create an album art concept for a fictional artist's new album titled 'Echoes of the Void.' Describe the visual style, color palette, and mood." },
+    { title: "Museum Exhibit", text: "Design an interactive museum exhibit about the history of street art. Describe the layout, key installations, and the visitor experience." },
+    { title: "UI/UX for a Music App", text: "Create a user interface and user experience flow for a music app that allows users to create collaborative playlists in real-time." },
+    { title: "Children's Book Illustration", text: "Illustrate a scene from a children's book about a small mouse who builds a spaceship out of found objects." },
+    { title: "Typography Art", text: "Create a piece of art using only typography. The artwork should represent the feeling of 'chaos' and 'order.'" },
+    { title: "Graphic Design for a Social Cause", text: "Design a poster and social media graphics for a campaign to raise awareness about ocean pollution." },
+    { title: "Fashion Design", text: "Design a futuristic outfit for a person living on a planet with two suns. Consider the materials and the need for sun protection." },
+    { title: "Sculpture Concept", text: "Propose a concept for a public sculpture that reflects the history and culture of a specific city or town." },
+    { title: "Website Redesign", text: "Propose a redesign of a popular news website, focusing on improving readability and user experience on mobile devices." },
+    { title: "Video Game Environment", text: "Describe and illustrate an environment for a fantasy video game, such as a 'floating city in the clouds.'" },
+    { title: "Brand Identity for a Coffee Shop", text: "Develop a brand identity for a cozy, rustic coffee shop named 'The Daily Grind.'" },
+    { title: "Logo Design for a Tech Company", text: "Create a logo for a startup that specializes in creating AI-powered medical diagnostic tools." },
+    { title: "Art Style Guide", text: "Create a style guide for a 2D animated series, including character designs, color palettes, and background styles." },
+    { title: "Packaging Design", text: "Design the packaging for a new brand of gourmet spices. The design should be both functional and visually appealing." },
+    { title: "Architectural Concept", text: "Design an architectural concept for a sustainable, off-grid home in a remote forest location." },
+    { title: "Digital Painting", text: "Create a digital painting of a 'cyberpunk' street scene during a heavy rainstorm." },
+    { title: "Magazine Cover Design", text: "Design a magazine cover for a fictional magazine called 'Innovate,' focusing on new technology." },
+    { title: "Interactive Installation", text: "Propose a concept for an interactive art installation that responds to human presence and movement." },
+    { title: "Infographic Design", text: "Design an infographic that explains the process of making a cup of coffee, from bean to brew." },
+    { title: "T-shirt Design", text: "Create a unique T-shirt design that combines two unrelated concepts, like 'ninjas' and 'gardening.'" },
+    { title: "Comic Book Art", text: "Create a one-page comic book art panel showing a hero's origin story." },
+    { title: "Product Design", text: "Design a new, ergonomic desk chair for remote workers. Focus on both aesthetics and function." },
+    { title: "Website Landing Page", text: "Design a clean and modern landing page for a web development agency. The focus should be on showcasing their portfolio." },
+    { title: "Mobile App Icon Set", text: "Create a set of icons for a mobile app that helps users track their fitness goals." },
+    { title: "Calligraphy Piece", text: "Create a piece of modern calligraphy that expresses the phrase 'The journey is the destination.'" },
+    { title: "Photo Manipulation", text: "Create a piece of digital art by manipulating a photograph to create a surreal scene." },
+    { title: "Street Art Concept", text: "Propose a street art concept for a public wall, with the theme of 'unity' and 'diversity.'" },
+    { title: "Furniture Design", text: "Design a piece of modular furniture that can be reconfigured to serve multiple purposes." },
+    { title: "Book Cover Design", text: "Design a book cover for a mystery novel titled 'The Serpent in the Garden.'" },
+    { title: "Poster Design for a Film Festival", text: "Create a poster for a fictional independent film festival. The design should capture the spirit of independent cinema." },
+    { title: "Art Direction for a Music Video", text: "Describe the art direction for a music video for a pop song, including the visual style, location, and color palette." },
+    { title: "Apparel Line Concept", text: "Develop a concept for a small, independent apparel line based on a single theme, such as 'celestial bodies.'" },
+    { title: "Jewelry Design", text: "Design a piece of jewelry inspired by a natural element, like 'wind' or 'water.'" },
+    { title: "Packaging for a Snack", text: "Design the packaging for a healthy snack brand, focusing on an appealing and eco-friendly design." },
+    { title: "Logo for a Non-profit", text: "Design a logo for a non-profit organization that provides educational resources to underprivileged children." },
+    { title: "Video Game UI", text: "Design the main menu UI for a new open-world fantasy RPG. The UI should be intuitive and match the game's aesthetic." },
+    { title: "Social Media Graphics", text: "Create a set of ten social media graphics for an art gallery, to promote an upcoming exhibition." },
+    { title: "Interactive Website Concept", text: "Propose a concept for an interactive website that allows users to create their own digital sculptures." },
+    { title: "Street Wear Design", text: "Design a graphic for a new street wear line, inspired by old video games." },
+    { title: "Brand Identity for a Health Product", text: "Develop a brand identity for a company that sells natural health supplements." },
+    { title: "UX for a Smart Home Device", text: "Outline the user experience for setting up a new smart home device that controls lighting and music." },
+    { title: "3D Rendering Concept", text: "Create a concept for a 3D rendering of a fictional, futuristic city." },
+    { title: "Food Styling", text: "Style a plate of food for a magazine photoshoot. The food should be a simple salad, but the styling should make it look gourmet." },
+    { title: "Podcast Cover Art", text: "Design cover art for a podcast about true crime and unsolved mysteries." },
+    { title: "Furniture Design", text: "Design a piece of furniture that is both a bookshelf and a coffee table. The design should be minimalist and functional." },
+    { title: "Children's App UI", text: "Design the UI for a children's learning app that teaches basic coding concepts through games." },
+    { title: "Pattern Design", text: "Create a seamless pattern inspired by the geometric shapes found in nature." },
+    { title: "Photography Project", text: "Plan a photography project around the theme of 'urban decay,' capturing abandoned buildings and forgotten spaces." },
+    { title: "Art Installation Concept", text: "Propose an art installation concept for a large public park, using light and sound to create an immersive experience." },
+    { title: "Brand Identity for a Vegan Restaurant", text: "Develop a brand identity for a new vegan restaurant called 'Green Table.'" },
+    { title: "UX for a Public Transport App", text: "Outline the UX for a mobile app that helps users navigate a city's public transportation system." },
+    { title: "Game Character Concept", text: "Create a concept for a game character who is a robot-butler on a space station." },
+    { title: "Brand Identity for a Consulting Firm", text: "Develop a brand identity for a professional consulting firm, focusing on a sense of trust and reliability." },
+    { title: "Poster for a Concert", text: "Design a poster for a rock concert, with a hand-drawn, grunge aesthetic." },
+    { title: "3D Printed Sculpture", text: "Design a concept for a sculpture that could be created using a 3D printer." },
+    { title: "Icon Set for a Mobile Game", text: "Create a set of simple, colorful icons for a mobile puzzle game." },
+    { title: "Brand Identity for an Artisan", text: "Develop a brand identity for an artisan who makes handmade leather goods." },
+    { title: "UI for an E-commerce Site", text: "Design a simple and elegant UI for an e-commerce site that sells minimalist home goods." },
+    { title: "Packaging for a Beauty Product", text: "Design the packaging for a new organic beauty product. The design should convey a sense of natural purity." },
+    { title: "Concept Art for a Fantasy Movie", text: "Create a piece of concept art for a fantasy movie, showing a 'floating fortress' in the sky." },
+    { title: "Brand Identity for a Craft Brewery", text: "Develop a brand identity for a new craft brewery, including a logo, labels, and a brand story." },
+    { title: "Infographic on Climate Change", text: "Design an infographic that visually represents the impact of climate change over the last 50 years." },
+    { title: "Book Cover for a Sci-Fi Novel", text: "Design a book cover for a sci-fi novel about a journey to a distant planet." },
+    { title: "UX for a Dating App", text: "Outline the user experience for a new dating app that focuses on connecting people with similar hobbies and interests." },
+    { title: "Brand Identity for a Pet Brand", text: "Develop a brand identity for a new brand of pet food, focusing on natural ingredients and happy pets." },
+    { title: "Poster for a Theatre Production", text: "Design a poster for a Shakespeare play, using a modern and minimalist aesthetic." },
+    { title: "Brand Identity for a Technology Company", text: "Develop a brand identity for a new technology company that focuses on creating secure communication platforms." },
+    { title: "Concept Art for a Video Game", text: "Create concept art for a video game character who is a 'sentient teapot' and a 'master of tea.' Describe their appearance and personality." },
+    { title: "UI for a Travel App", text: "Design the UI for a travel app that helps users find unique, off-the-beaten-path destinations." },
+    { title: "Packaging for a Food Product", text: "Design the packaging for a new food product, such as a healthy snack bar, focusing on an eco-friendly and appealing design." },
+    { title: "Brand Identity for a Photography Business", text: "Develop a brand identity for a professional photographer who specializes in capturing natural landscapes." },
+    { title: "UX for a Mental Health App", text: "Outline the user experience for a mobile app that helps users practice mindfulness and meditation." },
+    { title: "Brand Identity for a Fashion Designer", text: "Develop a brand identity for an emerging fashion designer, focusing on their unique style and vision." },
+    { title: "Poster for an Art Exhibition", text: "Design a poster for an art exhibition featuring abstract paintings. The design should reflect the abstract nature of the art." },
+    { title: "UX for an Educational App", text: "Outline the user experience for a new educational app that teaches children about the solar system." },
+    { title: "Brand Identity for a Fitness Studio", text: "Develop a brand identity for a new fitness studio that specializes in high-intensity interval training (HIIT)." },
+    { title: "UI for a Recipe App", text: "Design the UI for a recipe app that allows users to find recipes based on the ingredients they have in their fridge." },
+    { title: "Packaging for a Coffee Brand", text: "Design the packaging for a new coffee brand. The design should be modern and minimalist." },
+    { title: "Brand Identity for a Music Producer", text: "Develop a brand identity for a music producer, including a logo and a brand story." },
+    { title: "UX for a Smartwatch App", text: "Outline the user experience for a new smartwatch app that helps users track their sleep patterns." },
+    { title: "Brand Identity for a Hair Salon", text: "Develop a brand identity for a new hair salon, focusing on a sense of luxury and professionalism." },
+    { title: "UI for an Audiobook App", text: "Design the UI for a new audiobook app, focusing on an intuitive and clean design for reading and listening." },
+    { title: "Packaging for a Tea Brand", text: "Design the packaging for a new tea brand. The design should be calming and peaceful." },
+    { title: "Brand Identity for an Architecture Firm", text: "Develop a brand identity for a new architecture firm, focusing on a sense of innovation and precision." },
+    { title: "UX for a Pet-Sitting App", text: "Outline the user experience for a mobile app that connects pet owners with local pet sitters." },
+    { title: "Brand Identity for a Real Estate Agency", text: "Develop a brand identity for a modern real estate agency, focusing on a sense of trust and professionalism." },
+    { title: "UI for a Podcast App", text: "Design the UI for a new podcast app, focusing on a clean and simple design for browsing and listening." },
+    { title: "Packaging for a Wine Brand", text: "Design the label and packaging for a new wine brand. The design should convey a sense of elegance and sophistication." },
+    { title: "Brand Identity for a Non-profit Organization", text: "Develop a brand identity for a non-profit organization that focuses on providing clean water to developing communities." },
+    { title: "UX for a Recipe Website", text: "Outline the user experience for a recipe website that helps users find and save their favorite recipes." },
+    { title: "Brand Identity for a Car Brand", text: "Develop a brand identity for a new car brand that focuses on electric and sustainable vehicles." },
+    { title: "UI for a Fitness Tracker App", text: "Design the UI for a new fitness tracker app that focuses on simplicity and ease of use." },
+    { title: "Packaging for a Chocolate Brand", text: "Design the packaging for a new chocolate brand. The design should be luxurious and indulgent." },
+    { title: "Brand Identity for a Home Decor Store", text: "Develop a brand identity for a new home decor store that focuses on minimalist and Scandinavian designs." },
+    { title: "UX for a Movie Streaming Service", text: "Outline the user experience for a new movie streaming service that focuses on independent films." },
+    { title: "Brand Identity for a Book Publisher", text: "Develop a brand identity for a new book publisher, focusing on a sense of storytelling and creativity." },
+    { title: "UI for a Language Learning App", text: "Design the UI for a new language learning app that uses gamification to make learning fun." },
+    { title: "Packaging for a Toy Brand", text: "Design the packaging for a new toy brand. The design should be fun, colorful, and appeal to children." }
+];
+
+        // Function to create a single prompt box
+        function createPromptBox(promptData, index) {
+            const container = document.getElementById('prompts-container');
+            const promptBox = document.createElement('div');
+            promptBox.classList.add(
+                'prompt-box', 
+                'p-6', 
+                'rounded-lg', 
+                'shadow-lg', 
+                'cursor-pointer',
+                'relative'
+            );
+            
+            // Set animation delay for staggered effect
+            promptBox.style.animationDelay = `${index * 0.05}s`;
+            
+            // Create and append the title
+            const titleElement = document.createElement('h3');
+            titleElement.classList.add('text-lg', 'font-semibold', 'text-white', 'mb-2');
+            titleElement.textContent = promptData.title;
+            promptBox.appendChild(titleElement);
+
+            // Create and append the prompt text
+            const promptTextElement = document.createElement('p');
+            promptTextElement.classList.add('text-sm', 'text-gray-200');
+            promptTextElement.textContent = promptData.text;
+            promptBox.appendChild(promptTextElement);
+
+            // Create the copy button
+            const copyButton = document.createElement('button');
+            copyButton.classList.add(
+                'copy-button', 
+                'text-white', 
+                'p-2', 
+                'rounded-full', 
+                'hover:bg-gray-700',
+                'focus:outline-none'
+            );
+            copyButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>`;
+            promptBox.appendChild(copyButton);
+
+            // Add click listener to the prompt box to copy the text
+            promptBox.addEventListener('click', () => {
+                copyToClipboard(promptData.text);
+                showCopiedAlert();
+            });
+
+            container.appendChild(promptBox);
+        }
+
+        // Function to copy text to the clipboard
+        function copyToClipboard(text) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+        }
+
+        // Function to show the "Copied" alert
+        let timeoutId;
+        function showCopiedAlert() {
+            const alert = document.getElementById('copied-alert');
+            clearTimeout(timeoutId);
+            alert.style.opacity = '1';
+            timeoutId = setTimeout(() => {
+                alert.style.opacity = '0';
+            }, 2000);
+        }
+
+        // Function to create a single floating particle
+        function createParticle() {
+            const container = document.getElementById('particle-container');
+            const particle = document.createElement('div');
+            const size = Math.floor(Math.random() * 4) + 1;
+            const delay = Math.random() * 20;
+            const left = Math.random() * 100;
+
+            particle.classList.add('particle', `size-${size}`);
+            particle.style.left = `${left}vw`;
+            particle.style.animationDelay = `-${delay}s`;
+            container.appendChild(particle);
+        }
+
+        // Generate the 100 prompt boxes and 20 particles on page load
+        window.onload = function() {
+            prompts.forEach((prompt, index) => createPromptBox(prompt, index));
+
+            for (let i = 0; i < 20; i++) {
+                createParticle();
+            }
+        };
+
+    </script>
+
+</body>
+</html>
