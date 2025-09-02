@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Prompts - Black and White Edition</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #A0A0A0; /* A subtle gray for a modern accent */
+            --secondary-color: #000000; /* True black background */
+            --glass-color: rgba(255, 255, 255, 0.03); /* More transparent glass */
+            --glass-border: rgba(255, 255, 255, 0.15); /* More transparent border */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--secondary-color);
+            color: #E2E8F0;
+            cursor: crosshair;
+            overflow-x: hidden;
+            
+            /* Dynamic Starfield background */
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+                radial-gradient(circle at 70% 80%, rgba(255, 255, 255, 0.6) 1.5px, transparent 1.5px),
+                radial-gradient(circle at 40% 50%, rgba(255, 255, 255, 0.5) 1px, transparent 1px),
+                radial-gradient(circle at 90% 10%, rgba(255, 255, 255, 0.3) 1px, transparent 1px),
+                radial-gradient(circle at 50% 90%, rgba(255, 255, 255, 0.7) 2px, transparent 2px),
+                radial-gradient(circle at 25% 75%, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+                radial-gradient(circle at 85% 25%, rgba(255, 255, 255, 0.5) 1.5px, transparent 1.5px),
+                linear-gradient(to bottom, var(--secondary-color), #000000);
+            background-size: 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 100% 100%;
+            animation: move-background 60s linear infinite;
+        }
+
+        @keyframes move-background {
+            from { background-position: 0 0; }
+            to { background-position: 500px 500px; }
+        }
+
+        .prompt-box {
+            position: relative;
+            background: var(--glass-color);
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: fadeInAndUp 0.8s forwards;
+        }
+
+        .prompt-box:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 20px rgba(0, 0, 0, 0.5), 0 0 20px var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .copy-button {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            background: rgba(200, 200, 200, 0.5);
+        }
+
+        .prompt-box:hover .copy-button {
+            opacity: 1;
+        }
+
+        .copied-message {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #10B981;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            z-index: 100;
+        }
+
+        /* Fade-in and up animation for the boxes */
+        @keyframes fadeInAndUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Modern Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Floating particles */
+        .particle {
+            position: fixed;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float-particle 20s linear infinite;
+        }
+        .particle.size-1 { width: 1px; height: 1px; animation-duration: 25s; animation-delay: -5s; }
+        .particle.size-2 { width: 2px; height: 2px; animation-duration: 30s; animation-delay: -10s; }
+        .particle.size-3 { width: 3px; height: 3px; animation-duration: 35s; animation-delay: -15s; }
+        .particle.size-4 { width: 4px; height: 4px; animation-duration: 40s; animation-delay: -20s; }
+
+        @keyframes float-particle {
+            0% { transform: translateY(100vh) translateX(0) scale(1); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-100vh) translateX(100vw) scale(0.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="p-8">
+
+    <!-- Header Section -->
+    <header class="text-center mb-12">
+        <h1 class="text-5xl font-extrabold tracking-tight text-white mb-2" style="text-shadow: 0 0 10px var(--primary-color);">
+            The Prompt Matrix
+        </h1>
+        <p class="text-lg text-gray-400 font-light max-w-2xl mx-auto">
+            A curated collection of high-quality prompts for creative and analytical exploration. Click to copy.
+        </p>
+    </header>
+
+    <!-- Prompts Grid -->
+    <div id="prompts-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+        <!-- Prompt boxes will be generated here by JavaScript -->
+    </div>
+
+    <!-- Copied Message Alert -->
+    <div id="copied-alert" class="copied-message">
+        Copied to clipboard!
+    </div>
+
+    <!-- Floating Particles -->
+    <div id="particle-container"></div>
+
+    <script>
+        // Array of 100 longer, higher-quality prompts, now with titles
+		
+		const prompts = [
+  { title: "Deconstructed Risotto", text: "Create a recipe for a 'deconstructed' risotto where each component (toasted Arborio rice, parmesan foam, mushroom duxelles, saffron broth) is prepared and plated separately." },
+  { title: "Spice Blend Alchemy", text: "Design your own signature spice blend. List 5-7 spices, their ratios, and suggest three very different dishes to use it in (e.g., roasted vegetables, grilled fish, popcorn)." },
+  { title: "Midnight Pantry Pasta", text: "Invent a pasta recipe using only ingredients commonly found in a pantry after midnight (canned tuna, capers, dried chili, breadcrumbs, lemon, pasta)." },
+  { title: "Seasonal Sheet Pan Supper", text: "Create a recipe for a complete sheet pan dinner using only ingredients that are at their peak in the autumn. Focus on contrasting textures and caramelization." },
+  { title: "Mocktail Craftsmanship", text: "Design an elaborate, non-alcoholic 'mocktail' with house-made syrups, infused shrubs, and a complex garnish. Give it a evocative name." },
+  { title: "Global Grilled Cheese", text: "Fuse the concept of a grilled cheese sandwich with flavors from another cuisine (e.g., Kimchi Grilled Cheese with Gochujang Butter, or Tikka Masala Grilled Cheese)." },
+  { title: "Upscaled Comfort Food", text: "Take a humble comfort food (e.g., mac and cheese, meatloaf, chicken pot pie) and create a gourmet version with high-end ingredients and techniques." },
+  { title: "The Perfect Omelette", text: "Write a detailed, step-by-step guide to making the perfect French omelette, focusing on technique, pan temperature, and the desired soft, rolled finish." },
+  { title: "Dinner in a Single Color", text: "Create a visually striking dinner dish where every ingredient, from the main protein to the garnish, is a single dominant color (e.g., all red, all green, all yellow)." },
+  { title: "Two-Ingredient Treat", text: "Develop a dessert recipe that uses only two main ingredients (excluding water, salt, and fat)." },
+  { title: "The Umami Bomb", text: "Create a dish that layers at least five different sources of umami (e.g., mushrooms, parmesan, soy sauce, sun-dried tomatoes, roasted garlic)." },
+  { title: "Breakfast for Dinner, Elevated", text: "Invent a sophisticated, multi-course dinner using only ingredients and concepts typically found at breakfast." },
+  { title: "A Dish Inspired by a Fictional Location", text: "Design a recipe that captures the essence of a place from a book, movie, or video game." },
+  { title: "The 'Leftovers' Masterpiece", text: "Create a recipe that is specifically designed to use up a variety of common food scraps, transforming them into a delicious new dish." },
+  { title: "Edible Terrarium", text: "Plate a dessert to look like a miniature, edible garden, complete with 'dirt' (crumbled cake), 'rocks' (candied nuts), and 'moss' (matcha sponge)." },
+  { title: "Fermented Feast", text: "Develop a recipe where at least three different components of the dish have been fermented (e.g., sourdough bread, kimchi, fermented garlic paste)." },
+  { title: "A Savory Cheesecake", text: "Invent a savory, cheese-based dessert, perhaps with a vegetable or meat element, served with a unique crust or topping." },
+  { title: "The World on a Spoon", text: "Create a single, complex bite of food that represents a fusion of two or more global cuisines." },
+  { title: "Zero-Waste Broth", text: "Develop a recipe for a vegetable or meat broth that uses only scraps and trimmings that would otherwise be discarded." },
+  { title: "The Ultimate Salad", text: "Create a main-course salad with at least ten distinct ingredients, focusing on a balance of flavors and textures (sweet, sour, crunchy, soft, etc.)." },
+  { title: "A Recipe with a Story", text: "Invent a recipe based on a family memory or a personal experience and write a short paragraph explaining the connection." },
+  { title: "Sous-Vide Simplicity", text: "Design a recipe that utilizes the sous-vide technique for a main protein and a vegetable." },
+  { title: "Grains of Glory", text: "Create a recipe where an ancient or underused grain (e.g., farro, freekeh, teff) is the hero of the dish." },
+  { title: "A Dish for a Rainy Day", text: "Invent a comforting, warming meal that evokes the feeling of a cozy day indoors." },
+  { title: "No-Bake Baked Goods", text: "Create a dessert that looks like it has been baked but requires no oven, using techniques like chilling or setting with gelatin." },
+  { title: "Single-Vessel Supper", text: "Develop a complete, one-pot or one-pan meal that can be prepared and served from a single cooking vessel." },
+  { title: "The Art of Charcuterie", text: "Design a complete charcuterie board from scratch, including at least one homemade element (e.g., pickled vegetables, a special jam, infused honey)." },
+  { title: "Breakfast Taco Fusion", text: "Invent a breakfast taco with ingredients and flavors from a non-Mexican cuisine (e.g., Japanese-inspired, Thai-inspired)." },
+  { title: "The Perfect Sandwich", text: "Write a detailed guide to constructing the perfect sandwich, focusing on bread selection, ingredient layering, and condiment balance." },
+  { title: "Cocktail for a Character", text: "Design a cocktail (or mocktail) that embodies the personality of a specific fictional character." },
+  { title: "From the Farmers Market", text: "Create a recipe using only ingredients that could be found at a typical farmers market during a single week in the summer." },
+  { title: "Pasta from Scratch", text: "Write a recipe for a homemade pasta dish, including the pasta-making process from start to finish." },
+  { title: "The Unexpected Pairing", text: "Invent a recipe that combines two ingredients that are not traditionally paired but complement each other surprisingly well." },
+  { title: "A Dish of Opposites", text: "Create a recipe that balances contrasting flavors, textures, and temperatures in every bite (e.g., hot and cold, sweet and savory, soft and crunchy)." },
+  { title: "The Edible Flower Garden", text: "Design a dish that features edible flowers as a key component, not just a garnish." },
+  { title: "A Tribute to Toast", text: "Create a complex, multi-layered dish where toast is the central foundation." },
+  { title: "A Recipe for Two", text: "Design a romantic, intimate meal for two people that is elegant but not overly complicated." },
+  { title: "The Ultimate Burger", text: "Write a detailed guide to making the perfect homemade burger, from the patty to the bun and toppings." },
+  { title: "The Humble Root", text: "Create a dish that elevates a simple root vegetable (e.g., carrot, parsnip, turnip) to the star of the plate." },
+  { title: "The Spice Road", text: "Design a recipe that uses spices to tell a story or represent a journey from one region to another." },
+  { title: "A Recipe from the Sea", text: "Invent a dish where every component (e.g., seaweed, fish, salt) is derived from the ocean." },
+  { title: "The Modern Picnic Basket", text: "Create a portable, sophisticated picnic meal that goes beyond sandwiches and potato chips." },
+  { title: "A Dish of Many Layers", text: "Design a recipe with complex, distinct layers that are revealed with each bite." },
+  { title: "Dessert from a Savory Vegetable", text: "Create a sweet dish using a vegetable that is traditionally used in savory cooking (e.g., corn, tomato, beet)." },
+  { title: "The Single-Component Challenge", text: "Choose one humble ingredient and create three different dishes that showcase its versatility." },
+  { title: "Frozen Food, Elevated", text: "Take a common frozen food item (e.g., fish sticks, tater tots) and create a gourmet dish with it." },
+  { title: "The Art of Broth", text: "Invent a recipe for a complex, flavorful broth that can be a meal in itself." },
+  { title: "A Dish for the Soul", text: "Create a recipe for a deeply personal, comforting dish that you would make for someone you care about." },
+  { title: "The 'Slightly Burnt' Aesthetic", text: "Design a dish that intentionally uses burnt, charred, or blackened elements for flavor and visual appeal." },
+  { title: "The Perfect Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "A Dish Based on a Color Palette", text: "Create a recipe inspired by a specific color palette (e.g., a dish with shades of purple and orange)." },
+  { title: "Dessert Fusion", text: "Combine two very different desserts into one new creation (e.g., a tiramisu cheesecake, a churro ice cream sandwich)." },
+  { title: "The Ultimate Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "The Edible Cocktail Garnish", text: "Design a complex, multi-component garnish that is a delicious bite on its own." },
+  { title: "The Art of the Dumpling", text: "Invent a recipe for a unique dumpling with an unconventional filling or wrapping." },
+  { title: "Breakfast Bowl Masterpiece", text: "Create a beautiful and balanced breakfast bowl with grains, fruit, and a variety of textures." },
+  { title: "The World's Best Quesadilla", text: "Design a gourmet quesadilla with high-quality ingredients and a creative filling." },
+  { title: "A Dish Inspired by a Memory", text: "Invent a dish that represents a childhood memory or a specific place you have visited." },
+  { title: "Puff Pastry Perfection", text: "Create a main course dish where puff pastry is the central, structural element." },
+  { title: "A Recipe from a Fictional Creature", text: "Design a recipe that a hobbit, an elf, or a dragon would enjoy eating." },
+  { title: "The Ultimate Taco", text: "Invent a taco with a homemade tortilla and a unique, complex filling." },
+  { title: "Single-Vegetable Masterpiece", text: "Choose one vegetable and create a dish that uses it in at least three different ways (e.g., raw, roasted, pureed)." },
+  { title: "The Art of the Sauce", text: "Develop a recipe where a single, complex sauce is the star of the dish." },
+  { title: "The Ultimate Bowl of Noodles", text: "Invent a complex, layered noodle bowl with homemade broth and a variety of toppings." },
+  { title: "The Food Pyramid, Reversed", text: "Create a recipe where the dish is mostly composed of fats and proteins, with a minimal amount of carbohydrates." },
+  { title: "The Perfect Pizza", text: "Write a recipe for a perfect homemade pizza, including dough, sauce, and topping recipes." },
+  { title: "The 'What's in the Fridge?' Challenge", text: "Create a recipe using at least five random ingredients that you might find in your refrigerator." },
+  { title: "The Art of the Crumb", text: "Design a dessert that highlights the texture and flavor of a homemade crumble or streusel." },
+  { title: "The Unexpected Sandwich", text: "Invent a sandwich with an unconventional bread or filling (e.g., a savory cake sandwich, a vegetable-filled sandwich)." },
+  { title: "The Perfect Soup", text: "Create a complex, flavorful soup that can be a meal in itself." },
+  { title: "The 'Comfort Food' Challenge", text: "Take a classic comfort food and make it vegan, gluten-free, or both." },
+  { title: "The Perfect Cocktail", text: "Write a recipe for a perfect homemade cocktail, including a unique syrup or garnish." },
+  { title: "The Art of the Pie", text: "Invent a recipe for a perfect pie with a flaky crust and a delicious filling." },
+  { title: "The 'Single-Serve' Masterpiece", text: "Create a complex, single-serving dish that is both beautiful and delicious." },
+  { title: "The Perfect Brownie", text: "Write a recipe for a perfect brownie with a variety of textures and flavors." },
+  { title: "The 'Backyard Harvest' Challenge", text: "Create a recipe using only ingredients that could be grown in a small backyard garden." },
+  { title: "The Perfect Ice Cream", text: "Invent a recipe for a perfect homemade ice cream with a unique flavor." },
+  { title: "The 'One-Ingredient' Challenge", text: "Choose a single ingredient and create three different dishes that showcase its versatility." },
+  { title: "The Perfect Bread", text: "Write a recipe for a perfect homemade bread, from the dough to the crust." },
+  { title: "The 'No-Cook' Meal", text: "Create a complete, no-cook meal that is both delicious and satisfying." },
+  { title: "The Art of the Dip", text: "Invent a recipe for a complex, multi-layered dip with a variety of textures and flavors." },
+  { title: "The 'Last-Minute' Meal", text: "Create a delicious, satisfying meal using only ingredients that can be found in a typical convenience store." },
+  { title: "The Perfect Muffin", text: "Write a recipe for a perfect muffin with a soft, tender crumb and a delicious topping." },
+  { title: "The 'Unexpected' Dessert", text: "Invent a dessert with a surprising flavor combination (e.g., a chocolate and chili dessert, a sweet and savory dessert)." },
+  { title: "The Perfect Cookie", text: "Write a recipe for a perfect cookie with a variety of textures and flavors." },
+  { title: "The Art of the Skewer", text: "Invent a recipe where a skewer is the main vessel for the meal, with a variety of meats, vegetables, and fruits." },
+  { title: "The Perfect Pancake", text: "Write a recipe for a perfect pancake with a light, fluffy texture and a golden-brown crust." },
+  { title: "The 'Global' Breakfast", text: "Create a breakfast dish inspired by a country or region that is not your own." },
+  { title: "The Perfect Waffle", text: "Write a recipe for a perfect waffle with a crisp exterior and a tender interior." },
+  { title: "The 'Simple' Masterpiece", text: "Create a complex, flavorful dish using only a few simple ingredients." },
+  { title: "The Art of the Sauce", text: "Invent a recipe for a complex, multi-layered sauce with a variety of flavors and textures." },
+  { title: "The 'Unexpected' Appetizer", text: "Create an appetizer with a surprising flavor combination or a unique presentation." },
+  { title: "The Perfect Scone", text: "Write a recipe for a perfect scone with a flaky texture and a tender interior." },
+  { title: "The 'Leftovers' Masterpiece", text: "Take a common leftover (e.g., roasted chicken, cooked rice) and transform it into a new, delicious meal." },
+  { title: "The Art of the Fritter", text: "Invent a recipe for a savory or sweet fritter with a unique filling or topping." },
+  { title: "The Perfect Crepe", text: "Write a recipe for a perfect crepe with a light, delicate texture and a variety of fillings." },
+  { title: "The 'Quick and Easy' Meal", text: "Create a delicious, satisfying meal that can be prepared in under 30 minutes." },
+  { title: "The Art of the Tart", text: "Invent a recipe for a savory or sweet tart with a unique crust or filling." },
+  { title: "The Perfect Doughnut", text: "Write a recipe for a perfect homemade doughnut with a light, fluffy texture and a delicious glaze." },
+  { title: "The 'Unexpected' Sandwich", text: "Create a sandwich with an unconventional bread or filling (e.g., a savory cake sandwich, a vegetable-filled sandwich)." },
+  { title: "Savory Yogurt Bowl", text: "Create a savory yogurt bowl with herbs, spices, and vegetable toppings." },
+  { title: "Gourmet Oatmeal", text: "Elevate oatmeal into a gourmet dish with unique toppings and flavor combinations." },
+  { title: "Fancy Toast", text: "Design a complex, multi-layered toast with a variety of ingredients, textures, and flavors." },
+  { title: "Egg-in-a-Hole Variations", text: "Invent three unique variations of an egg-in-a-hole breakfast dish." },
+  { title: "Breakfast Sandwich", text: "Create a gourmet breakfast sandwich with homemade bread and a unique filling." },
+  { title: "Layer Cake", text: "Write a recipe for a multi-layered cake with different flavors and textures in each layer." },
+  { title: "Unique Cookies", text: "Invent a cookie recipe with unconventional ingredients like herbs, spices, or vegetables." },
+  { title: "Ice Cream Flavors", text: "Design three unique ice cream flavors with a variety of add-ins and swirls." },
+  { title: "Fruit Tart", text: "Create a beautiful fruit tart with a unique crust and a variety of seasonal fruits." },
+  { title: "Pudding", text: "Invent a gourmet pudding recipe with a variety of flavors and textures." },
+  { title: "No-Bake Desserts", text: "Create a no-bake dessert that looks like it has been baked but requires no oven." },
+  { title: "Thai Curry Tacos", text: "Invent a fusion dish combining Thai curry flavors with Mexican tacos." },
+  { title: "Japanese-Italian Pasta", text: "Create a fusion pasta dish with Japanese ingredients like miso, soy sauce, and seaweed." },
+  { title: "Mexican Ramen", text: "Invent a fusion ramen bowl with Mexican flavors and ingredients." },
+  { title: "Gluten-Free", text: "Develop a gourmet gluten-free recipe that is both delicious and satisfying." },
+  { title: "Vegan", text: "Create a gourmet vegan recipe that is both delicious and satisfying." },
+  { title: "Keto", text: "Invent a gourmet keto recipe that is both delicious and satisfying." },
+  { title: "Paleo", text: "Develop a gourmet paleo recipe that is both delicious and satisfying." },
+  { title: "Infused Spirits", text: "Design a cocktail with a homemade infused spirit." },
+  { title: "Syrups", text: "Invent a unique syrup recipe for cocktails or mocktails." },
+  { title: "Complex Cocktails", text: "Create a complex cocktail with multiple layers of flavor and a unique garnish." },
+  { title: "Hot Beverages", text: "Develop a gourmet hot beverage recipe with unique spices and flavors." },
+  { title: "Summer Salads", text: "Invent a beautiful summer salad with a variety of seasonal ingredients." },
+  { title: "Winter Stews", text: "Create a comforting, warming winter stew with a variety of vegetables and proteins." },
+  { title: "Spring Vegetable Dishes", text: "Develop a fresh and light spring vegetable dish with a variety of seasonal vegetables." },
+  { title: "Fall Desserts", text: "Invent a fall dessert with a variety of seasonal fruits and spices." },
+  { title: "Braising", text: "Write a recipe that utilizes the braising technique for a main protein." },
+  { title: "Poaching", text: "Design a recipe that utilizes the poaching technique for a main protein." },
+  { title: "Smoking", text: "Create a recipe that utilizes the smoking technique for a main protein." },
+  { title: "Fermenting", text: "Develop a recipe where a component of the dish has been fermented." },
+  { title: "Pickling", text: "Invent a recipe where a component of the dish has been pickled." },
+  { title: "Lentils", text: "Create a dish that elevates lentils into the star of the plate." },
+  { title: "Cabbage", text: "Design a dish that elevates cabbage into the star of the plate." },
+  { title: "Beets", text: "Invent a dish that elevates beets into the star of the plate." },
+  { title: "Plating Challenges", text: "Design a dish with a complex and visually striking plating." },
+  { title: "Color-Themed Meals", text: "Create a meal where every dish is a single dominant color." },
+  { title: "Geometric Food Design", text: "Design a dish with a complex and visually striking geometric design." },
+  { title: "Nostalgic", text: "Create a gourmet version of a childhood favorite." },
+  { title: "Ultimate Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Perfect Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Homemade Pasta Sauce", text: "Create a recipe for a complex, multi-layered homemade pasta sauce." },
+  { title: "Gourmet Grilled Cheese", text: "Invent a gourmet grilled cheese sandwich with a variety of cheeses and fillings." },
+  { title: "Homemade Pizza Dough", text: "Write a recipe for a perfect homemade pizza dough with a variety of toppings." },
+  { title: "Ultimate Chili", text: "Create a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Perfect French Onion Soup", text: "Design a recipe for a perfect French onion soup with a rich, savory broth and a cheesy topping." },
+  { title: "Gourmet Mac and Cheese", text: "Invent a gourmet mac and cheese with a variety of cheeses and toppings." },
+  { title: "Ultimate Burger", text: "Write a detailed guide to making the perfect homemade burger, from the patty to the bun and toppings." },
+  { title: "Perfect Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Ultimate Pancakes", text: "Write a recipe for a perfect pancake with a light, fluffy texture and a golden-brown crust." },
+  { title: "Perfect Waffles", text: "Write a recipe for a perfect waffle with a crisp exterior and a tender interior." },
+  { title: "Gourmet French Toast", text: "Invent a gourmet French toast with a variety of toppings and a unique flavor." },
+  { title: "Ultimate Breakfast Burrito", text: "Create a gourmet breakfast burrito with a variety of fillings and a unique sauce." },
+  { title: "Perfect Scrambled Eggs", text: "Write a detailed, step-by-step guide to making the perfect scrambled eggs with a soft, creamy texture." },
+  { title: "Gourmet Breakfast Sandwich", text: "Invent a gourmet breakfast sandwich with a variety of fillings and a unique sauce." },
+  { title: "Perfect Omelette", text: "Write a detailed, step-by-step guide to making the perfect French omelette, focusing on technique, pan temperature, and the desired soft, rolled finish." },
+  { title: "Ultimate Breakfast Bowl", text: "Create a beautiful and balanced breakfast bowl with grains, fruit, and a variety of textures." },
+  { title: "Perfect Smoothie", text: "Invent a perfect smoothie with a variety of fruits, vegetables, and a unique flavor." },
+  { title: "Gourmet Coffee", text: "Design a gourmet coffee with a variety of flavors and a unique topping." },
+  { title: "Ultimate Iced Tea", text: "Create a perfect iced tea with a variety of flavors and a unique garnish." },
+  { title: "Gourmet Hot Chocolate", text: "Invent a gourmet hot chocolate with a variety of flavors and a unique topping." },
+  { title: "Perfect Cocktail", text: "Write a recipe for a perfect homemade cocktail, including a unique syrup or garnish." },
+  { title: "Ultimate Mocktail", text: "Design an elaborate, non-alcoholic 'mocktail' with house-made syrups, infused shrubs, and a complex garnish. Give it a evocative name." },
+  { title: "Gourmet Lemonade", text: "Invent a gourmet lemonade with a variety of flavors and a unique garnish." },
+  { title: "Ultimate Smoothie Bowl", text: "Create a beautiful and balanced smoothie bowl with a variety of toppings and a unique flavor." },
+  { title: "Perfect Acai Bowl", text: "Invent a perfect acai bowl with a variety of toppings and a unique flavor." },
+  { title: "Gourmet Fruit Salad", text: "Create a beautiful and balanced fruit salad with a variety of seasonal fruits and a unique dressing." },
+  { title: "Ultimate Yogurt Parfait", text: "Invent a perfect yogurt parfait with a variety of layers and a unique topping." },
+  { title: "Gourmet Chia Seed Pudding", text: "Create a gourmet chia seed pudding with a variety of flavors and a unique topping." },
+  { title: "Ultimate Oatmeal", text: "Elevate oatmeal into a gourmet dish with unique toppings and flavor combinations." },
+  { title: "Perfect Toast", text: "Design a complex, multi-layered toast with a variety of ingredients, textures, and flavors." },
+  { title: "Gourmet Egg Salad", text: "Invent a gourmet egg salad with a variety of flavors and a unique topping." },
+  { title: "Ultimate Tuna Salad", text: "Create a gourmet tuna salad with a variety of flavors and a unique topping." },
+  { title: "Gourmet Chicken Salad", text: "Invent a gourmet chicken salad with a variety of flavors and a unique topping." },
+  { title: "Ultimate Sandwich", text: "Write a detailed guide to constructing the perfect sandwich, focusing on bread selection, ingredient layering, and condiment balance." },
+  { title: "Gourmet Soup", text: "Create a complex, flavorful soup that can be a meal in itself." },
+  { title: "Ultimate Salad", text: "Create a main-course salad with at least ten distinct ingredients, focusing on a balance of flavors and textures (sweet, sour, crunchy, soft, etc.)." },
+  { title: "Gourmet Pasta", text: "Invent a gourmet pasta dish with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Pizza", text: "Write a recipe for a perfect homemade pizza, including dough, sauce, and topping recipes." },
+  { title: "Gourmet Burger", text: "Invent a gourmet burger with a variety of toppings and a unique sauce." },
+  { title: "Ultimate Taco", text: "Invent a taco with a homemade tortilla and a unique, complex filling." },
+  { title: "Gourmet Quesadilla", text: "Design a gourmet quesadilla with high-quality ingredients and a creative filling." },
+  { title: "Ultimate Burrito", text: "Create a gourmet burrito with a variety of fillings and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+  { title: "Gourmet Pot Roast", text: "Write a recipe for a tender, flavorful pot roast with a variety of vegetables." },
+  { title: "Ultimate Steak", text: "Write a detailed, step-by-step guide to cooking a perfect steak from start to finish." },
+  { title: "Gourmet Salmon", text: "Invent a gourmet salmon dish with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Shrimp Scampi", text: "Create a gourmet shrimp scampi with a unique sauce and a variety of flavors." },
+  { title: "Gourmet Fish Tacos", text: "Invent a gourmet fish taco with a unique sauce and a variety of toppings." },
+  { title: "Ultimate Fish and Chips", text: "Create a gourmet fish and chips with a unique batter and a variety of sauces." },
+  { title: "Gourmet Crab Cakes", text: "Invent a gourmet crab cake with a unique sauce and a variety of flavors." },
+  { title: "Ultimate Lobster Roll", text: "Create a gourmet lobster roll with a unique dressing and a variety of flavors." },
+  { title: "Gourmet Clam Chowder", text: "Invent a gourmet clam chowder with a variety of flavors and a unique topping." },
+  { title: "Ultimate Paella", text: "Create a gourmet paella with a variety of seafood, meats, and vegetables." },
+  { title: "Gourmet Jambalaya", text: "Invent a gourmet jambalaya with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Ultimate Gumbo", text: "Create a gourmet gumbo with a variety of meats, vegetables, and a unique sauce." },
+  { title: "Gourmet Chili", text: "Write a recipe for a chili that is complex, layered, and full of flavor." },
+  { title: "Ultimate Stew", text: "Create a comforting, warming stew with a variety of vegetables and proteins." },
+  { title: "Gourmet Casserole", text: "Invent a gourmet casserole with a variety of layers and a unique topping." },
+  { title: "Ultimate Pot Pie", text: "Create a gourmet chicken pot pie with high-end ingredients and techniques." },
+  { title: "Gourmet Meatloaf", text: "Invent a gourmet meatloaf with a unique glaze and a variety of flavors." },
+  { title: "Ultimate Roast Chicken", text: "Design a recipe for a perfect roast chicken with a crispy skin and a juicy interior." },
+
+];
+		
+		
+        // Function to create a single prompt box
+        function createPromptBox(promptData, index) {
+            const container = document.getElementById('prompts-container');
+            const promptBox = document.createElement('div');
+            promptBox.classList.add(
+                'prompt-box', 
+                'p-6', 
+                'rounded-lg', 
+                'shadow-lg', 
+                'cursor-pointer',
+                'relative'
+            );
+            
+            // Set animation delay for staggered effect
+            promptBox.style.animationDelay = `${index * 0.05}s`;
+            
+            // Create and append the title
+            const titleElement = document.createElement('h3');
+            titleElement.classList.add('text-lg', 'font-semibold', 'text-white', 'mb-2');
+            titleElement.textContent = promptData.title;
+            promptBox.appendChild(titleElement);
+
+            // Create and append the prompt text
+            const promptTextElement = document.createElement('p');
+            promptTextElement.classList.add('text-sm', 'text-gray-200');
+            promptTextElement.textContent = promptData.text;
+            promptBox.appendChild(promptTextElement);
+
+            // Create the copy button
+            const copyButton = document.createElement('button');
+            copyButton.classList.add(
+                'copy-button', 
+                'text-white', 
+                'p-2', 
+                'rounded-full', 
+                'hover:bg-gray-700',
+                'focus:outline-none'
+            );
+            copyButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>`;
+            promptBox.appendChild(copyButton);
+
+            // Add click listener to the prompt box to copy the text
+            promptBox.addEventListener('click', () => {
+                copyToClipboard(promptData.text);
+                showCopiedAlert();
+            });
+
+            container.appendChild(promptBox);
+        }
+
+        // Function to copy text to the clipboard
+        function copyToClipboard(text) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+        }
+
+        // Function to show the "Copied" alert
+        let timeoutId;
+        function showCopiedAlert() {
+            const alert = document.getElementById('copied-alert');
+            clearTimeout(timeoutId);
+            alert.style.opacity = '1';
+            timeoutId = setTimeout(() => {
+                alert.style.opacity = '0';
+            }, 2000);
+        }
+
+        // Function to create a single floating particle
+        function createParticle() {
+            const container = document.getElementById('particle-container');
+            const particle = document.createElement('div');
+            const size = Math.floor(Math.random() * 4) + 1;
+            const delay = Math.random() * 20;
+            const left = Math.random() * 100;
+
+            particle.classList.add('particle', `size-${size}`);
+            particle.style.left = `${left}vw`;
+            particle.style.animationDelay = `-${delay}s`;
+            container.appendChild(particle);
+        }
+
+        // Generate the 100 prompt boxes and 20 particles on page load
+        window.onload = function() {
+            prompts.forEach((prompt, index) => createPromptBox(prompt, index));
+
+            for (let i = 0; i < 20; i++) {
+                createParticle();
+            }
+        };
+
+    </script>
+
+</body>
+</html>

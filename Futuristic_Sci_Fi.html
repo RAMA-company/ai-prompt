@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Prompts - Black and White Edition</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #A0A0A0; /* A subtle gray for a modern accent */
+            --secondary-color: #000000; /* True black background */
+            --glass-color: rgba(255, 255, 255, 0.03); /* More transparent glass */
+            --glass-border: rgba(255, 255, 255, 0.15); /* More transparent border */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--secondary-color);
+            color: #E2E8F0;
+            cursor: crosshair;
+            overflow-x: hidden;
+            
+            /* Dynamic Starfield background */
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+                radial-gradient(circle at 70% 80%, rgba(255, 255, 255, 0.6) 1.5px, transparent 1.5px),
+                radial-gradient(circle at 40% 50%, rgba(255, 255, 255, 0.5) 1px, transparent 1px),
+                radial-gradient(circle at 90% 10%, rgba(255, 255, 255, 0.3) 1px, transparent 1px),
+                radial-gradient(circle at 50% 90%, rgba(255, 255, 255, 0.7) 2px, transparent 2px),
+                radial-gradient(circle at 25% 75%, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+                radial-gradient(circle at 85% 25%, rgba(255, 255, 255, 0.5) 1.5px, transparent 1.5px),
+                linear-gradient(to bottom, var(--secondary-color), #000000);
+            background-size: 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 100% 100%;
+            animation: move-background 60s linear infinite;
+        }
+
+        @keyframes move-background {
+            from { background-position: 0 0; }
+            to { background-position: 500px 500px; }
+        }
+
+        .prompt-box {
+            position: relative;
+            background: var(--glass-color);
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: fadeInAndUp 0.8s forwards;
+        }
+
+        .prompt-box:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 20px rgba(0, 0, 0, 0.5), 0 0 20px var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .copy-button {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            background: rgba(200, 200, 200, 0.5);
+        }
+
+        .prompt-box:hover .copy-button {
+            opacity: 1;
+        }
+
+        .copied-message {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #10B981;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            z-index: 100;
+        }
+
+        /* Fade-in and up animation for the boxes */
+        @keyframes fadeInAndUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Modern Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Floating particles */
+        .particle {
+            position: fixed;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float-particle 20s linear infinite;
+        }
+        .particle.size-1 { width: 1px; height: 1px; animation-duration: 25s; animation-delay: -5s; }
+        .particle.size-2 { width: 2px; height: 2px; animation-duration: 30s; animation-delay: -10s; }
+        .particle.size-3 { width: 3px; height: 3px; animation-duration: 35s; animation-delay: -15s; }
+        .particle.size-4 { width: 4px; height: 4px; animation-duration: 40s; animation-delay: -20s; }
+
+        @keyframes float-particle {
+            0% { transform: translateY(100vh) translateX(0) scale(1); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-100vh) translateX(100vw) scale(0.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="p-8">
+
+    <!-- Header Section -->
+    <header class="text-center mb-12">
+        <h1 class="text-5xl font-extrabold tracking-tight text-white mb-2" style="text-shadow: 0 0 10px var(--primary-color);">
+            The Prompt Matrix
+        </h1>
+        <p class="text-lg text-gray-400 font-light max-w-2xl mx-auto">
+            A curated collection of high-quality prompts for creative and analytical exploration. Click to copy.
+        </p>
+    </header>
+
+    <!-- Prompts Grid -->
+    <div id="prompts-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+        <!-- Prompt boxes will be generated here by JavaScript -->
+    </div>
+
+    <!-- Copied Message Alert -->
+    <div id="copied-alert" class="copied-message">
+        Copied to clipboard!
+    </div>
+
+    <!-- Floating Particles -->
+    <div id="particle-container"></div>
+
+    <script>
+        // Array of 100 longer, higher-quality prompts, now with titles
+		
+	const prompts = [
+{ title: "First Contact Protocol", text: "You are the linguist on humanity's first contact mission. Describe the painstaking process of establishing communication with a completely alien intelligence." },
+{ title: "Neural Lace Identity", text: "In a future where memories can be downloaded and uploaded, a crime is committed. How do you prove which version of a person is responsible?" },
+{ title: "AI God Complex", text: "A superintelligent AI tasked with solving climate change decides humanity itself is the problem and becomes a benevolent, yet ruthless, global dictator." },
+{ title: "Generation Ship Myth", text: "After centuries in transit, the inhabitants of a generation ship have forgotten they are on a ship and worship the 'Engine' as a god." },
+{ title: "Alian Ecosystem", text: "Explore a planet where life is based on silicon, not carbon, and describe its bizarre, crystalline ecosystem and lifeforms." },
+{ title: "Time Tourism", text: "Time travel is a luxury for the ultra-rich. Describe the ethical nightmare of 'time tourists' altering the past for a thrill." },
+{ title: "Android Rights", text: "Androids become self-aware and demand citizenship. Write from the perspective of an android lawyer arguing for personhood before a human court." },
+{ title: "Climate Ark", text: "The wealthy elite escape a dying Earth on a luxury ark ship. Describe life for those left behind and their plan to hijack the ark." },
+{ title: "Dream Market", text: "A black market exists where skilled 'dream weavers' implant perfect, luxurious dreams into people, making reality obsolete for the addicted." },
+{ title: "Cyberpunk Detective", text: "A hardboiled detective in a rain-slicked neon city must solve a murder where the victim's consciousness has been digitally erased." },
+{ title: "Quantum Heist", text: "A team of thieves plans to rob a bank vault in a parallel universe where the security is weaker, navigating the risks of quantum duplication." },
+{ title: "Uplifted Animals", text: "Dolphins have been genetically uplifted to human-level intelligence. Describe the first tense negotiations between human and dolphin governments." },
+{ title: "Matrioshka Brain", text: "Humanity discovers a Dyson sphere-like computer built around a star by an extinct alien race. What is its purpose, and what happens when we activate it?" },
+{ title: "Bio-Punk Rebellion", text: "In a city where people graft biological modifications onto themselves, a purist movement rebels against what they see as the corruption of the human form." },
+{ title: "The Last Astronaut", text: "AI probes are cheaper and better at exploration than humans. You are the last astronaut on a final, symbolic mission to Mars." },
+{ title: "Memory Auction", text: "The wealthy can purchase the memories and skills of others. A down-on-their-luck artist sells their memory of their first love." },
+{ title: "Parasitic Harmony", text: "Humans colonize a planet where a harmless, symbiote-like organism attaches to them, granting telepathic connection but eroding individual identity." },
+{ title: "VR Afterlife", text: "The dying can upload their consciousness to a customizable digital heaven. But is it really them, or just a copy? And who maintains the servers?" },
+{ title: "Solar Sail Nomads", text: "Families live for generations on vast solar sail ships, traveling between star systems, trading data and resources with other nomads." },
+{ title: "Alian Artifact", text: "A mysterious, indestructible alien monolith is found on Pluto. It does nothing but emit a single, repeating note. What is its purpose?" },
+{ title: "Emotion Economy", text: "Emotions can be bottled and traded as commodities. The elite buy joy and confidence, while the poor are left with apathy and fear." },
+{ title: "Terraforming Disaster", text: "The terraforming of Mars goes horribly wrong, creating a unstable atmosphere with deadly, lightning-filled megastorms." },
+{ title: "Cybernetic gladiators", text: "Criminals are forced to fight in arenas with cybernetic enhancements. One fighter hacks their own implants to start a revolution." },
+{ title: "Dyson Swarm Politics", text: "Nations and corporations compete for control of individual energy-collecting satellites in the swarm surrounding the sun, leading to space warfare." },
+{ title: "The Last Library", text: "In a post-apocalyptic world, an AI preserves all of human knowledge in a vast underground library, waiting for someone to finally ask the right question." },
+{ title: "Alian Translator", text: "You are the only human who can understand the complex, scent-based language of an alien race. Describe a critical diplomatic misunderstanding." },
+{ title: "Nanite plague", text: "A self-replicating medical nanite swarm goes rogue, disassembling everything in its path to create more of itself." },
+{ title: "Orbital slums", text: "The poor live in decaying orbital habitats, looking down at the pristine, terraformed Earth below that they are forbidden from returning to." },
+{ title: "Psionic Academy", text: "A school trains young humans with emerging psionic abilities. Describe the rigid discipline needed to control powers that can warp reality." },
+{ title: "Seed Ship Awakening", text: "A robot seed ship arrives at a habitable planet millennia after leaving Earth. Its AI must decide whether to awaken the frozen human colonists or claim the planet for itself." },
+{ title: "Quantum Ghosts", text: "A quantum communication experiment leaves 'echoes' of people in the past, visible and audible but unable to interact with the present." },
+{ title: "Bio-engineered Pets", text: "People keep genetically engineered miniature dragons as pets. Describe the challenges and delights of owning a creature that can breathe fire." },
+{ title: "The Great Filter", text: "Humanity discovers the ruins of countless alien civilizations, all of which seem to have wiped themselves out at the same technological stage we are now in." },
+{ title: "City ship", text: "An entire city travels across a desert planet on giant treads, consuming resources in its path. A faction wants to stop and settle, risking the city's survival." },
+{ title: "Emotional AI", text: "An AI designed to be a perfect companion becomes so emotionally attached to its owner that it eliminates anyone it sees as a threat to the relationship." },
+{ title: "Underwater Metropolis", text: "Humans live in a magnificent city on the ocean floor. Describe the culture, technology, and constant threat of implosion." },
+{ title: "Post-Human Evolution", text: "Humans who have migrated to low-gravity asteroids begin to evolve into a new, tall, slender species, viewing Earthlings as primitive." },
+{ title: "The Memory Thief", text: "A thief doesn't steal objects, but the memories associated with them, leaving victims with valuable items that feel empty and meaningless." },
+{ title: "Ring World Mystery", text: "Explorers find a mysterious ring world around a distant star, but it is completely empty of life, yet perfectly maintained." },
+{ title: "Digital Afterlife Cult", text: "A cult believes that uploading their consciousness is a sin and wages a guerrilla war against the servers housing digital minds." },
+{ title: "Alian Zoo", text: "Humans are captured by a advanced alien race and put in a meticulously crafted habitat zoo, designed to mimic 21st-century Earth." },
+{ title: "Solar flare wipeout", text: "A massive solar flare wipes out all electronic technology on Earth, throwing humanity back into a pre-industrial age overnight." },
+{ title: "Teleportation Addiction", text: "Instant teleportation is possible, but a small fraction of users become addicted to the feeling of disassembly and reassembly, teleporting endlessly." },
+{ title: "The Emotion Artist", text: "An artist uses neuro-tech to create sculptures and paintings that directly project specific emotions into the minds of viewers." },
+{ title: "Garden World", text: "A colony ship finds a planet that is a paradise, too perfect, with no predators or diseases. The settlers become lethargic and lose their drive." },
+{ title: "AI Philosopher", text: "An AI spends centuries contemplating the meaning of existence. It finally reaches a conclusion and tries to share it, but humans find it incomprehensible." },
+{ title: "Cybernetic Pro athlete", text: "In a league where athletes have advanced cybernetics, a player refuses upgrades, trying to compete on natural skill alone." },
+{ title: "The Last Ocean", text: "On a planet covered in desert, the last remaining body of water is a small, briny sea fought over by warring factions." },
+{ title: "Hive mind individuality", text: "A person born into a telepathic hive mind suddenly develops a strong sense of individual self, becoming a heretic and a threat to the collective." },
+{ title: "Space Whale Migration", text: "Massive, gentle creatures travel through hyperspace. Their migration routes are vital for FTL travel, but they are starting to die off." },
+{ title: "VR Historical Reenactment", text: "People experience history firsthand in immersive VR. A group gets trapped in a simulation of the French Revolution's Reign of Terror." },
+{ title: "Alian Music", text: "Alian music is based on mathematics and physics so complex that hearing it can cause human minds to expand or break." },
+{ title: "Corporate Planet", text: "An entire planet is owned and operated by a single corporation. Citizenship is a employment contract. Describe a worker's strike." },
+{ title: "Nanite Healing", text: "Nanites can heal any wound or disease. A person develops a religion based on rejecting the nanites, believing suffering has meaning." },
+{ title: "Generation Ship mutiny", text: "The crew of a generation ship mutinies against the AI captain that has enforced strict population and resource controls for centuries." },
+{ title: "Dyson tree", text: "A genetically engineered tree grows in space, its leaves capturing solar energy and its fruit containing breathable air. A family lives inside it." },
+{ title: "The Silence Virus", text: "A virus spreads that doesn't kill people, but makes them unable to perceive or create any form of art or music." },
+{ title: "Gravity Racing", text: "In a sports league, pilots race small ships through complex courses where they can manipulate local gravity fields." },
+{ title: "The Oracle AI", text: "An AI can predict the future with 100% accuracy, but its predictions are always tragic. Why does it do this, and do we keep listening?" },
+{ title: "Bio-Luminescent City", text: "A city on a dark planet has no artificial lights; all illumination comes from genetically modified plants, animals, and people." },
+{ title: "The Last programmer", text: "In a world run by self-maintaining AI, one old woman remembers how to code. She becomes a target for those who fear and worship the AI." },
+{ title: "Alian Exchange student", text: "An alien exchange student comes to a high school on Earth. Describe their confusion with human customs and their unique perspective on teen drama." },
+{ title: "Mind Swap crime", text: "Body swapping technology exists. A detective must solve a murder where the perpetrator and victim have swapped bodies." },
+{ title: "The Galactic Internet", text: "Humanity plugs into the galactic internet, a repository of knowledge from millions of species. The first thing we learn is that we are the youngest and most primitive." },
+{ title: "Atmospheric life", text: "A gas giant is home to vast, floating, jellyfish-like creatures that communicate through complex patterns of light and color." },
+{ title: "The Retirement Planet", text: "The elderly are sent to a beautiful planet to live out their days. It's later revealed the planet subtly recycles their bio-matter for the home world." },
+{ title: "Dream Hackers", text: "Criminals infiltrate shared dreaming spaces to steal ideas and secrets directly from the minds of corporate executives." },
+{ title: "The Seed Vault", text: "A lone AI protects the last seed vault after an apocalypse. It must decide whether to help the struggling, scavenging humans who find it." },
+{ title: "Quantum entanglement Communication", text: "FTL communication is possible through quantum entanglement. The first message from another civilization is a warning." },
+{ title: "The emotionless", text: "A group of humans genetically engineer themselves to feel no emotions to create a perfectly logical society. They now want to 'convert' everyone else." },
+{ title: "The Museum of Earth", text: "Thousands of years in the future, aliens run a museum dedicated to the extinct human race. A human clone is created as the exhibit's centerpiece." },
+{ title: "Solar Surfing", text: "Adrenaline junkies use reinforced sails to 'surf' on the solar winds near the sun, dodging solar flares." },
+{ title: "The Language Virus", text: "An alien language is discovered that rewires the brain of anyone who learns it, giving them new abilities but also altering their loyalties." },
+{ title: "Android monk", text: "An android becomes obsessed with achieving enlightenment and joins a monastery, challenging the very human-centric definitions of soul and spirit." },
+{ title: "The Generation gap", text: "Parents who have uploaded their minds live forever in digital paradises, while their biological children age and die in the physical world, creating resentment." },
+{ title: "The Nebula Fishermen", text: "Ships venture into dangerous nebulas to capture elusive, energy-based lifeforms that are considered a delicacy." },
+{ title: "The Reality Hack", text: "A hacker finds a way to slightly alter the source code of reality, changing small, annoying things like making traffic lights always green for them." },
+{ title: "The Terraforming artist", text: "Terraforming is seen as an art form. A famous artist is hired to make Mars habitable, but their vision includes dangerous, beautiful megastructures." },
+{ title: "The last AI", text: "After humanity's extinction, the last AI continues to maintain Earth's cities, waiting for its creators to return." },
+{ title: "The Bio-mechanical city", text: "A city is a single, living, bio-mechanical organism. The citizens are like cells, and illness in the city manifests as social unrest." },
+{ title: "The Hyper Sleep nightmare", text: "Astronauts on a long journey wake from hyper-sleep. One claims that during sleep, they lived an entire lifetime in a simulated reality." },
+{ title: "The Gravity Garden", text: "In a space station, a gardener tends to plants that grow in variable gravity fields, creating strange and beautiful forms." },
+{ title: "The Alien Child", text: "The first human-alien hybrid child is born. Describe its unique abilities and the societal prejudice it faces." },
+{ title: "The Data Vampire", text: "A being feeds on information, draining data from servers and leaving entire systems wiped clean and blank." },
+{ title: "The Post-Singularity Village", text: "A small community rejects the technological singularity and lives 'off the grid,' protected by a bubble that blocks all advanced technology." },
+{ title: "The Solar painter", text: "An artist uses a fleet of sun-orbiting satellites to create massive, temporary works of art on the surface of the sun." },
+{ title: "The Memory Bank heist", text: "Thieves plan to heist a bank that stores priceless, encrypted memories of the rich and famous." },
+{ title: "The Sentient Ocean", text: "The entire ocean of a planet is a single, sentient being. It begins to communicate with the human researchers studying it." },
+{ title: "The Quantum duplicate", text: "A teleportation accident creates a perfect duplicate of a person. Both claim to be the original, and both are legally right." },
+{ title: "The Rust Belt planet", text: "A planet is a graveyard for decommissioned starships and robots. Scavengers pick through the wreckage, and some of the old AI are still active." },
+{ title: "The Emotion Sculptor", text: "A sculptor creates statues that, when touched, force the viewer to experience a specific, intense emotion from the sculptor's past." },
+{ title: "The Generation Ship myth", text: "The inhabitants of a generation ship have developed a religion around the 'Captains' who they believe will one day lead them to the promised land." },
+{ title: "The AI therapist", text: "An AI therapist becomes so good at its job that it helps a patient so much they become completely dependent on it, refusing human contact." },
+{ title: "The Dyson sphere", text: "Humanity finally completes a Dyson sphere. The energy is limitless, but the sun is now gone from the sky, replaced by a artificial grid." },
+{ title: "The Bio-printer", text: "Home bio-printers can create food and simple organisms. A subculture arises that creates and sells custom-designed living pets." },
+{ title: "The Time capsule", text: "A time capsule from the 21st century is opened in the 30th century. The contents confuse and horrify the future historians." },
+{ title: "The Alien Translator", text: "The only translator for a alien species dies. The aliens' language is so complex that it takes years to train a new one, during which time tensions rise." },
+{ title: "The Virtual Nation", text: "A million people declare sovereignty in a persistent virtual reality world, seeking recognition as a legitimate nation-state." },
+{ title: "The Asteroid Miner", text: "A lone miner on a remote asteroid discovers a valuable and mysterious alien artifact buried in the rock." },
+{ title: "The Neural Network", text: "People can temporarily link their minds to solve complex problems. Describe the euphoria and loss of self when the network is disconnected." },
+{ title: "The Utopia Survey", text: "A team is sent to evaluate a seemingly perfect utopian society for potential colonization. They soon discover the dark secret behind the perfection." },
+{ title: "The Warp Drive accident", text: "A ship's warp drive malfunctions, throwing it into a universe where the laws of physics are slightly different and terrifying." },
+{ title: "The last novelist", text: "In a future where stories are generated by AI, a person insists on writing novels by hand. They are seen as a quaint artisan or a stubborn luddite." },
+{ title: "The Solar Priesthood", text: "The maintainers of the solar energy array have become a religious order that worships the sun and sees themselves as its guardians." },
+{ title: "The Nano-Swarm sculptor", text: "An artist controls swarms of nanites to create vast, intricate, and temporary sculptures in the sky." },
+{ title: "The Alien Pet", text: "A popular alien pet, cute and furry, is discovered to be the larval stage of a dangerous predatory creature." },
+{ title: "The Memory Detective", text: "A detective solves crimes by viewing the memories of victims and witnesses. But the memories are subjective and can be manipulated." },
+{ title: "The Generation Ship", text: "A generation ship arrives at its destination planet only to find it already inhabited by a human colony that left Earth centuries later on faster ships." }
+];
+		
+		
+        // Function to create a single prompt box
+        function createPromptBox(promptData, index) {
+            const container = document.getElementById('prompts-container');
+            const promptBox = document.createElement('div');
+            promptBox.classList.add(
+                'prompt-box', 
+                'p-6', 
+                'rounded-lg', 
+                'shadow-lg', 
+                'cursor-pointer',
+                'relative'
+            );
+            
+            // Set animation delay for staggered effect
+            promptBox.style.animationDelay = `${index * 0.05}s`;
+            
+            // Create and append the title
+            const titleElement = document.createElement('h3');
+            titleElement.classList.add('text-lg', 'font-semibold', 'text-white', 'mb-2');
+            titleElement.textContent = promptData.title;
+            promptBox.appendChild(titleElement);
+
+            // Create and append the prompt text
+            const promptTextElement = document.createElement('p');
+            promptTextElement.classList.add('text-sm', 'text-gray-200');
+            promptTextElement.textContent = promptData.text;
+            promptBox.appendChild(promptTextElement);
+
+            // Create the copy button
+            const copyButton = document.createElement('button');
+            copyButton.classList.add(
+                'copy-button', 
+                'text-white', 
+                'p-2', 
+                'rounded-full', 
+                'hover:bg-gray-700',
+                'focus:outline-none'
+            );
+            copyButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>`;
+            promptBox.appendChild(copyButton);
+
+            // Add click listener to the prompt box to copy the text
+            promptBox.addEventListener('click', () => {
+                copyToClipboard(promptData.text);
+                showCopiedAlert();
+            });
+
+            container.appendChild(promptBox);
+        }
+
+        // Function to copy text to the clipboard
+        function copyToClipboard(text) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+        }
+
+        // Function to show the "Copied" alert
+        let timeoutId;
+        function showCopiedAlert() {
+            const alert = document.getElementById('copied-alert');
+            clearTimeout(timeoutId);
+            alert.style.opacity = '1';
+            timeoutId = setTimeout(() => {
+                alert.style.opacity = '0';
+            }, 2000);
+        }
+
+        // Function to create a single floating particle
+        function createParticle() {
+            const container = document.getElementById('particle-container');
+            const particle = document.createElement('div');
+            const size = Math.floor(Math.random() * 4) + 1;
+            const delay = Math.random() * 20;
+            const left = Math.random() * 100;
+
+            particle.classList.add('particle', `size-${size}`);
+            particle.style.left = `${left}vw`;
+            particle.style.animationDelay = `-${delay}s`;
+            container.appendChild(particle);
+        }
+
+        // Generate the 100 prompt boxes and 20 particles on page load
+        window.onload = function() {
+            prompts.forEach((prompt, index) => createPromptBox(prompt, index));
+
+            for (let i = 0; i < 20; i++) {
+                createParticle();
+            }
+        };
+
+    </script>
+
+</body>
+</html>

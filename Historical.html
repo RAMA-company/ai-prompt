@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Prompts - Black and White Edition</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #A0A0A0; /* A subtle gray for a modern accent */
+            --secondary-color: #000000; /* True black background */
+            --glass-color: rgba(255, 255, 255, 0.03); /* More transparent glass */
+            --glass-border: rgba(255, 255, 255, 0.15); /* More transparent border */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--secondary-color);
+            color: #E2E8F0;
+            cursor: crosshair;
+            overflow-x: hidden;
+            
+            /* Dynamic Starfield background */
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+                radial-gradient(circle at 70% 80%, rgba(255, 255, 255, 0.6) 1.5px, transparent 1.5px),
+                radial-gradient(circle at 40% 50%, rgba(255, 255, 255, 0.5) 1px, transparent 1px),
+                radial-gradient(circle at 90% 10%, rgba(255, 255, 255, 0.3) 1px, transparent 1px),
+                radial-gradient(circle at 50% 90%, rgba(255, 255, 255, 0.7) 2px, transparent 2px),
+                radial-gradient(circle at 25% 75%, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+                radial-gradient(circle at 85% 25%, rgba(255, 255, 255, 0.5) 1.5px, transparent 1.5px),
+                linear-gradient(to bottom, var(--secondary-color), #000000);
+            background-size: 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 100% 100%;
+            animation: move-background 60s linear infinite;
+        }
+
+        @keyframes move-background {
+            from { background-position: 0 0; }
+            to { background-position: 500px 500px; }
+        }
+
+        .prompt-box {
+            position: relative;
+            background: var(--glass-color);
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: fadeInAndUp 0.8s forwards;
+        }
+
+        .prompt-box:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 20px rgba(0, 0, 0, 0.5), 0 0 20px var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .copy-button {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            background: rgba(200, 200, 200, 0.5);
+        }
+
+        .prompt-box:hover .copy-button {
+            opacity: 1;
+        }
+
+        .copied-message {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #10B981;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            z-index: 100;
+        }
+
+        /* Fade-in and up animation for the boxes */
+        @keyframes fadeInAndUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Modern Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Floating particles */
+        .particle {
+            position: fixed;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float-particle 20s linear infinite;
+        }
+        .particle.size-1 { width: 1px; height: 1px; animation-duration: 25s; animation-delay: -5s; }
+        .particle.size-2 { width: 2px; height: 2px; animation-duration: 30s; animation-delay: -10s; }
+        .particle.size-3 { width: 3px; height: 3px; animation-duration: 35s; animation-delay: -15s; }
+        .particle.size-4 { width: 4px; height: 4px; animation-duration: 40s; animation-delay: -20s; }
+
+        @keyframes float-particle {
+            0% { transform: translateY(100vh) translateX(0) scale(1); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-100vh) translateX(100vw) scale(0.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="p-8">
+
+    <!-- Header Section -->
+    <header class="text-center mb-12">
+        <h1 class="text-5xl font-extrabold tracking-tight text-white mb-2" style="text-shadow: 0 0 10px var(--primary-color);">
+            The Prompt Matrix
+        </h1>
+        <p class="text-lg text-gray-400 font-light max-w-2xl mx-auto">
+            A curated collection of high-quality prompts for creative and analytical exploration. Click to copy.
+        </p>
+    </header>
+
+    <!-- Prompts Grid -->
+    <div id="prompts-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+        <!-- Prompt boxes will be generated here by JavaScript -->
+    </div>
+
+    <!-- Copied Message Alert -->
+    <div id="copied-alert" class="copied-message">
+        Copied to clipboard!
+    </div>
+
+    <!-- Floating Particles -->
+    <div id="particle-container"></div>
+
+    <script>
+        // Array of 100 longer, higher-quality prompts, now with titles
+		
+		const prompts = [
+{ title: "Fall of Rome", text: "Write a letter from a Roman soldier stationed on Hadrian's Wall as news of the empire's collapse reaches the frontier." },
+{ title: "Egyptian Architect", text: "Describe the construction of the Great Pyramid from the perspective of the chief architect, including the challenges and innovations." },
+{ title: "Revolutionary Spy", text: "Narrate a day in the life of a double agent working during the American Revolution, torn between loyalties." },
+{ title: "Silk Road Merchant", text: "Detail the journey of a merchant traveling the Silk Road, encountering diverse cultures and dangerous terrain." },
+{ title: "Medieval Plague Doctor", text: "Write from the perspective of a plague doctor during the Black Death, describing the despair and strange remedies used." },
+{ title: "Samurai's Honor", text: "A samurai must choose between his code of honor and saving his family during the Sengoku period." },
+{ title: "Library of Alexandria", text: "You are a scholar trying to save scrolls from the burning Library of Alexandria. Which ones do you choose and why?" },
+{ title: "WWII Codebreaker", text: "Describe the tension and pressure of breaking enemy codes at Bletchley Park during a critical battle." },
+{ title: "Victorian Factory Child", text: "Write a diary entry of a child working in a Victorian-era factory, detailing the hardships and small moments of joy." },
+{ title: "Columbian Exchange", text: "A European farmer tries newly arrived crops from the Americas for the first time. Describe the experiment and results." },
+{ title: "Feudal Japanese Poet", text: "Compose poems and reflections from a court poet in Heian-era Japan, capturing the era's aesthetics and politics." },
+{ title: "Prohibition Bootlegger", text: "Narrate a risky moonshine delivery during Prohibition, with police and rivals hot on your trail." },
+{ title: "Building the Titanic", text: "You are a shipbuilder who notices flaws in the Titanic's design. Write your attempts to warn the arrogant architects." },
+{ title: "Cold War Spy Swap", text: "Write about the emotional tension of being exchanged as a spy on Berlin's Glienicke Bridge." },
+{ title: "Renaissance Art Rivalry", text: "Detail the fierce competition between two Renaissance artists vying for a powerful patron's commission." },
+{ title: "Gold Rush Prospector", text: "Journal about the brutal journey to California and the backbreaking search for gold that rarely pays off." },
+{ title: "Aztec Prophet", text: "You are an Aztec priest who interprets Moctezuma's dreams about strangers arriving. Describe your ominous predictions." },
+{ title: "D-Day Landing", text: "Write a visceral account of storming Omaha Beach from a young soldier's perspective." },
+{ title: "Building the Transcontinental Railroad", text: "A Chinese immigrant worker describes the perilous labor and discrimination faced while laying tracks." },
+{ title: "Hannibal's Alps Crossing", text: "An elephant handler in Hannibal's army describes the terrifying journey across the Alps with war elephants." },
+{ title: "Marie Antoinette's Confidante", text: "As a close servant to Marie Antoinette, write about her final days before the guillotine from your perspective." },
+{ title: "Suffragette's Protest", text: "Detail the planning and execution of a bold suffragette protest, including the arrest and force-feeding in prison." },
+{ title: "Dust Bowl Farmer", text: "Write a letter to a relative back east describing the relentless dust storms and the decision to abandon your farm." },
+{ title: "Roman Gladiator", text: "A captured soldier turned gladiator writes about his training and the psychological toll of fighting for entertainment." },
+{ title: "Printing Press Inventor", text: "Gutenberg's assistant describes the chaotic invention of the printing press and the first printed Bibles." },
+{ title: "Lewis and Clark Guide", text: "Sacagawea recounts guiding the expedition through unknown territory, acting as translator and diplomat." },
+{ title: "Industrial Revolution Luddite", text: "Lead a secret night raid to destroy textile machinery that threatens your livelihood." },
+{ title: "Pirate's Prisoner", text: "You are a wealthy merchant captured by Blackbeard. Write about negotiations and survival aboard the Queen Anne's Revenge." },
+{ title: "Building the Suez Canal", text: "An engineer describes the monumental technical and human challenges of building the Suez Canal." },
+{ title: "WWI Christmas Truce", text: "Write a letter home describing the miraculous Christmas Eve truce and football match with enemy soldiers." },
+{ title: "Mongol Messenger", text: "Carry a urgent warning across the vast Mongol Empire using the Yam relay system, facing extreme conditions." },
+{ title: "Potato Famine Exodus", text: "An Irish family decides to leave everything behind for America during the Great Hunger. Describe the journey." },
+{ title: "Byzantine Mosaic Artist", text: "Create a mosaic for Hagia Sophia, embedding secret messages of faith and resistance into your art." },
+{ title: "Underground Railroad Conductor", text: "Lead a group of freedom seekers to safety, using hidden codes and safe houses under cover of night." },
+{ title: "Viking Explorer", text: "As part of Leif Erikson's crew, describe landing in a mysterious new world you call Vinland." },
+{ title: "French Revolution Chef", text: "You are a chef for a noble family when the revolution breaks out. Describe adapting your skills to survive the new regime." },
+{ title: "Pharaoh's Tomb Designer", text: "Design a booby-trapped tomb for a pharaoh, knowing you and workers will be sealed inside to protect secrets." },
+{ title: "Roaring Twenties Flapper", text: "Write a diary entry about a wild night of jazz, illegal speakeasies, and challenging social norms." },
+{ title: "Atomic Bomb Scientist", text: "A conflicted scientist on the Manhattan Project writes about the moral dilemma of creating such destruction." },
+{ title: "Scottish Highland Clearances", text: "A clan chief is forced to evict his own people to make way for sheep. Write his internal struggle." },
+{ title: "Silent Movie Star", text: "A silent film star panics about the arrival of 'talkies.' Describe attempts to save a career with a flawed voice." },
+{ title: "Guilded Age Socialite", text: "Plan and execute the most extravagant ball of the season to secure your family's social standing." },
+{ title: "Crusader's Doubt", text: "A knight on the Third Crusade begins to question the holy mission after witnessing its brutality." },
+{ title: "Hooverville Resident", text: "Describe building a shelter in a Central Park Hooverville and the community formed by economic despair." },
+{ title: "Ancient Greek Oracle", text: "As the Oracle of Delphi, give a deliberately ambiguous prophecy that will shape a king's decision." },
+{ title: "Building the Great Wall", text: "A conscripted laborer writes about the deadly work and the hope that the wall will truly protect China." },
+{ title: "Spanish Inquisition Accused", text: "Falsely accused of heresy, describe your interrogation and the impossible choices to prove loyalty." },
+{ title: "California Mission Native", text: "A native youth forced into a Spanish mission describes the loss of culture and secret resistance." },
+{ title: "War of the Roses Soldier", text: "A soldier switched allegiances between Lancaster and York. Justify your survival instincts in a bloody civil war." },
+{ title: "Renaissance Explorer's Map", text: "Draw a map for an explorer, knowing you are leaving dangerous errors to protect trade routes." },
+{ title: "Progressive Era Muckraker", text: "Go undercover in a deadly meatpacking plant to expose unsafe conditions in a groundbreaking article." },
+{ title: "Ancient Olympic Athlete", text: "Compete in the ancient Olympics for the glory of your city-state, describing the training and competition." },
+{ title: "Black Death Survivor", text: "You survived the plague but lost your family. Describe the eerie emptiness of your village and starting over." },
+{ title: "Building the Brooklyn Bridge", text: "A sandhog describes the perilous work in the caissons under the river, facing decompression sickness." },
+{ title: "Code of Hammurabi", text: "As a judge, apply the harsh Code of Hammurabi to a complex case that tests its 'eye for an eye' principle." },
+{ title: "Salem Witch Trial Judge", text: "The judge presiding over the witch trials begins to doubt the spectral evidence. Write his internal conflict." },
+{ title: "American Civil War Nurse", text: "A nurse at a field hospital describes the overwhelming carnage and efforts to save lives with few supplies." },
+{ title: "Russian Revolution Aristocrat", text: "A young aristocrat hides her identity as the Bolsheviks seize her family's palace." },
+{ title: "Secret Annex resident", text: "Write a diary entry from the perspective of someone hiding with Anne Frank, capturing the fear and boredom." },
+{ title: "Mayan Astronomer", text: "Track the stars and predict celestial events that dictate the timing of rituals and agriculture for your city." },
+{ title: "Oregon Trail Pioneer", text: "Journal about the decision to leave, the challenges of the trail, and the hope for a new life in the west." },
+{ title: "Enlightenment Salon", text: "Host a salon where philosophers like Voltaire and Rousseau debate ideas that could get you all arrested." },
+{ title: "Founding Father's Debate", text: "Be a fly on the wall during the contentious Constitutional Convention. Describe the arguments and compromises." },
+{ title: "Zeppelin Designer", text: "The lead engineer of the Hindenburg ignores warnings about hydrogen. Defend your decisions before the disaster." },
+{ title: "Jerusalem During the Crusades", text: "A merchant in Jerusalem describes the city's culture and tension before the First Crusade arrives." },
+{ title: "Great Depression Bank Run", text: "Describe the panic and chaos as customers try to withdraw their money from a failing bank." },
+{ title: "Roman Vestal Virgin", text: "A Vestal Virgin accused of breaking her vows must prove her innocence or face being buried alive." },
+{ title: "Building the Panama Canal", text: "A doctor fights yellow fever and malaria during the canal construction, revolutionizing tropical medicine." },
+{ title: "Prairie Homesteader", text: "A mail-order bride describes her first year on a remote prairie homestead, facing isolation and hardship." },
+{ title: "WWI Flying Ace", text: "A rookie pilot describes his first dogfight high above the trenches, the glory and the horror of aerial combat." },
+{ title: "Ancient Persian Messenger", text: "Run the Royal Road to deliver a message, 'Neither snow nor rain nor heat nor gloom of night stays these couriers.'" },
+{ title: "Harlem Renaissance Artist", text: "A young artist finds their voice and community during the cultural explosion of the Harlem Renaissance." },
+{ title: "Plague quarantine", text: "Your Italian city-state is the first to implement a 40-day quarantine for ships. Describe the resistance and results." },
+{ title: "Medieval Pilgrimage", text: "Embark on a pilgrimage to Canterbury, detailing the eclectic group of travelers and their stories." },
+{ title: "Flying Tiger Pilot", text: "An American volunteer pilot in China describes battling Japanese zeros before Pearl Harbor." },
+{ title: "Industrialist's guilt", text: "A robber baron philanthropist is haunted by the ruthless methods he used to build his fortune." },
+{ title: "Ancient Chinese Scholar", text: "Pass the imperial exam and enter the rigid, bureaucratic world of the Chinese civil service." },
+{ title: "Victorian Spiritualist", text: "Host a séance for grieving families, wrestling with the guilt of being a fraudulent medium." },
+{ title: "Dueling Second", text: "Act as a second in a deadly duel between two politicians, trying desperately to negotiate a peaceful solution." },
+{ title: "Building the IRA", text: "A worker on the Interstate Highway System describes connecting America and the communities displaced by it." },
+{ title: "Spartan Mother", text: "A Spartan mother tells her son to return from war 'with his shield or on it.' Explore her mindset and culture." },
+{ title: "Gold King Mine Disaster", text: "A reporter investigates the negligence that caused a massive environmental disaster in 2015." },
+{ title: "Ancient Library Scroll", text: "You are the author of a famous lost scroll from the Library of Alexandria. What did it say?" },
+{ title: "Manhattan Project Wife", text: "The wife of a scientist in Los Alamos describes the secrecy, isolation, and dread of the atomic community." },
+{ title: "Barbary Pirate Hostage", text: "An American sailor is captured by Barbary pirates and must negotiate for his release." },
+{ title: "Medieval Jewish Money lender", text: "A money lender is tolerated for his service but despised. Describe navigating prejudice and power." },
+{ title: "Space Race Engineer", text: "A Soviet engineer works frantically to beat the Americans to a milestone, under intense pressure from the state." },
+{ title: "Cherokee Trail of Tears", text: "A Cherokee child describes the forced removal from their ancestral land and the brutal march west." },
+{ title: "Renaissance Woman Patron", text: "A wealthy woman uses her fortune to patronize artists and scholars, defying gender norms of the era." },
+{ title: "Prohibition Agent", text: "A straight-laced Prohibition agent is tempted by the corruption and glamour of the world he's supposed to shut down." },
+{ title: "Ancient Naval Battle", text: "A rower on a Greek trireme describes the claustrophobic terror and coordinated chaos of a naval battle." },
+{ title: "Dust Bowl Migration", text: "A teenager keeps a journal as their family drives to California in a overloaded truck, seeking work." },
+{ title: "Cold War Defector", text: "A ballet dancer defects from the Soviet Union for artistic freedom, leaving family behind forever." },
+{ title: "Samurai's Last Stand", text: "A samurai prepares for a final, hopeless battle, writing a death poem about honor and transience." },
+{ title: "Women's March Versailles", text: "Join the Women's March on Versailles during the French Revolution, demanding the king address bread shortages." },
+{ title: "Building the Internet", text: "A computer scientist in the 1960s envisions a connected network of computers. Describe the revolutionary idea." },
+{ title: "Aztec Ball Game", text: "A player in the deadly Mesoamerican ball game plays for his life before a crowd and the gods." },
+{ title: "Victorian Detective", text: "One of Scotland Yard's first detectives uses early forensic techniques to solve a gruesome murder." },
+{ title: "Hundred Years' War Archer", text: "An English longbowman at Agincourt describes the rain of arrows that decimated the French cavalry." },
+{ title: "Underground Comic Artist", text: "In the 1960s, create an underground comic that challenges censorship and social conventions." },
+{ title: "Ancient Trade Route", text: "A Phoenician sailor navigates by the stars to trade precious purple dye across the Mediterranean." },
+{ title: "Wall Street Crash", text: "A stockbroker jumps from a window after the 1929 crash. Write his final thoughts." },
+{ title: "Apollo Mission Controller", text: "During the Apollo 13 crisis, a controller works frantically to invent a solution to bring the astronauts home." },
+{ title: "Feudal Peasant Revolt", text: "Lead a revolt against a cruel lord, motivated by injustice and the hope for a better life." }
+];
+		
+		
+        // Function to create a single prompt box
+        function createPromptBox(promptData, index) {
+            const container = document.getElementById('prompts-container');
+            const promptBox = document.createElement('div');
+            promptBox.classList.add(
+                'prompt-box', 
+                'p-6', 
+                'rounded-lg', 
+                'shadow-lg', 
+                'cursor-pointer',
+                'relative'
+            );
+            
+            // Set animation delay for staggered effect
+            promptBox.style.animationDelay = `${index * 0.05}s`;
+            
+            // Create and append the title
+            const titleElement = document.createElement('h3');
+            titleElement.classList.add('text-lg', 'font-semibold', 'text-white', 'mb-2');
+            titleElement.textContent = promptData.title;
+            promptBox.appendChild(titleElement);
+
+            // Create and append the prompt text
+            const promptTextElement = document.createElement('p');
+            promptTextElement.classList.add('text-sm', 'text-gray-200');
+            promptTextElement.textContent = promptData.text;
+            promptBox.appendChild(promptTextElement);
+
+            // Create the copy button
+            const copyButton = document.createElement('button');
+            copyButton.classList.add(
+                'copy-button', 
+                'text-white', 
+                'p-2', 
+                'rounded-full', 
+                'hover:bg-gray-700',
+                'focus:outline-none'
+            );
+            copyButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>`;
+            promptBox.appendChild(copyButton);
+
+            // Add click listener to the prompt box to copy the text
+            promptBox.addEventListener('click', () => {
+                copyToClipboard(promptData.text);
+                showCopiedAlert();
+            });
+
+            container.appendChild(promptBox);
+        }
+
+        // Function to copy text to the clipboard
+        function copyToClipboard(text) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+        }
+
+        // Function to show the "Copied" alert
+        let timeoutId;
+        function showCopiedAlert() {
+            const alert = document.getElementById('copied-alert');
+            clearTimeout(timeoutId);
+            alert.style.opacity = '1';
+            timeoutId = setTimeout(() => {
+                alert.style.opacity = '0';
+            }, 2000);
+        }
+
+        // Function to create a single floating particle
+        function createParticle() {
+            const container = document.getElementById('particle-container');
+            const particle = document.createElement('div');
+            const size = Math.floor(Math.random() * 4) + 1;
+            const delay = Math.random() * 20;
+            const left = Math.random() * 100;
+
+            particle.classList.add('particle', `size-${size}`);
+            particle.style.left = `${left}vw`;
+            particle.style.animationDelay = `-${delay}s`;
+            container.appendChild(particle);
+        }
+
+        // Generate the 100 prompt boxes and 20 particles on page load
+        window.onload = function() {
+            prompts.forEach((prompt, index) => createPromptBox(prompt, index));
+
+            for (let i = 0; i < 20; i++) {
+                createParticle();
+            }
+        };
+
+    </script>
+
+</body>
+</html>

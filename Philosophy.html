@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Prompts - Black and White Edition</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #A0A0A0; /* A subtle gray for a modern accent */
+            --secondary-color: #000000; /* True black background */
+            --glass-color: rgba(255, 255, 255, 0.03); /* More transparent glass */
+            --glass-border: rgba(255, 255, 255, 0.15); /* More transparent border */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--secondary-color);
+            color: #E2E8F0;
+            cursor: crosshair;
+            overflow-x: hidden;
+            
+            /* Dynamic Starfield background */
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+                radial-gradient(circle at 70% 80%, rgba(255, 255, 255, 0.6) 1.5px, transparent 1.5px),
+                radial-gradient(circle at 40% 50%, rgba(255, 255, 255, 0.5) 1px, transparent 1px),
+                radial-gradient(circle at 90% 10%, rgba(255, 255, 255, 0.3) 1px, transparent 1px),
+                radial-gradient(circle at 50% 90%, rgba(255, 255, 255, 0.7) 2px, transparent 2px),
+                radial-gradient(circle at 25% 75%, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+                radial-gradient(circle at 85% 25%, rgba(255, 255, 255, 0.5) 1.5px, transparent 1.5px),
+                linear-gradient(to bottom, var(--secondary-color), #000000);
+            background-size: 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 100% 100%;
+            animation: move-background 60s linear infinite;
+        }
+
+        @keyframes move-background {
+            from { background-position: 0 0; }
+            to { background-position: 500px 500px; }
+        }
+
+        .prompt-box {
+            position: relative;
+            background: var(--glass-color);
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: fadeInAndUp 0.8s forwards;
+        }
+
+        .prompt-box:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 20px rgba(0, 0, 0, 0.5), 0 0 20px var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .copy-button {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            background: rgba(200, 200, 200, 0.5);
+        }
+
+        .prompt-box:hover .copy-button {
+            opacity: 1;
+        }
+
+        .copied-message {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #10B981;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            z-index: 100;
+        }
+
+        /* Fade-in and up animation for the boxes */
+        @keyframes fadeInAndUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Modern Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Floating particles */
+        .particle {
+            position: fixed;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float-particle 20s linear infinite;
+        }
+        .particle.size-1 { width: 1px; height: 1px; animation-duration: 25s; animation-delay: -5s; }
+        .particle.size-2 { width: 2px; height: 2px; animation-duration: 30s; animation-delay: -10s; }
+        .particle.size-3 { width: 3px; height: 3px; animation-duration: 35s; animation-delay: -15s; }
+        .particle.size-4 { width: 4px; height: 4px; animation-duration: 40s; animation-delay: -20s; }
+
+        @keyframes float-particle {
+            0% { transform: translateY(100vh) translateX(0) scale(1); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-100vh) translateX(100vw) scale(0.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="p-8">
+
+    <!-- Header Section -->
+    <header class="text-center mb-12">
+        <h1 class="text-5xl font-extrabold tracking-tight text-white mb-2" style="text-shadow: 0 0 10px var(--primary-color);">
+            The Prompt Matrix
+        </h1>
+        <p class="text-lg text-gray-400 font-light max-w-2xl mx-auto">
+            A curated collection of high-quality prompts for creative and analytical exploration. Click to copy.
+        </p>
+    </header>
+
+    <!-- Prompts Grid -->
+    <div id="prompts-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+        <!-- Prompt boxes will be generated here by JavaScript -->
+    </div>
+
+    <!-- Copied Message Alert -->
+    <div id="copied-alert" class="copied-message">
+        Copied to clipboard!
+    </div>
+
+    <!-- Floating Particles -->
+    <div id="particle-container"></div>
+
+    <script>
+        // Array of 100 longer, higher-quality prompts, now with titles
+		
+		const prompts = [
+{ title: "The Trolley Problem", text: "You can pull a lever to divert a runaway trolley onto a track where it will kill one person instead of five. Do you pull it? Justify your choice using ethical frameworks." },
+{ title: "Simulated Reality", text: "What if our reality is an advanced simulation? How would this change your understanding of consciousness, purpose, and the nature of existence?" },
+{ title: "The Experience Machine", text: "Would you plug into a machine that guarantees a life of perfect happiness and fulfillment, even though none of it is real? Why or why not?" },
+{ title: "The Ship of Theseus", text: "If every part of a ship is replaced over time, is it still the same ship? Apply this paradox to the concept of personal identity and the self." },
+{ title: "Moral Luck", text: "A driver texting causes a fatal accident. Another driver texting gets home safely. Is the first driver more morally blameworthy? Explore the problem of moral luck." },
+{ title: "The Utility Monster", text: "A hypothetical being gains immense pleasure from resources at the expense of others. Does utilitarianism justify feeding it everyone else's resources?" },
+{ title: "The veil of Ignorance", text: "Design a society from behind a 'veil of ignorance' where you don't know your place in it. What principles of justice would you choose?" },
+{ title: "Categorical Imperative", text: "Apply Kant's categorical imperative to a modern dilemma like lying on a resume. Can lying ever be universalized without contradiction?" },
+{ title: "Existential Authenticity", text: "In a world without inherent meaning, how does one live an 'authentic' life? Describe the journey of creating your own values." },
+{ title: "The Problem of Evil", text: "If God is all-powerful and all-good, why does suffering exist? Reconcile the existence of evil with the concept of a benevolent deity." },
+{ title: "Brain in a Vat", text: "How can you be certain you are not a brain in a vat, being fed electrical impulses that simulate reality? What does this say about knowledge?" },
+{ title: "The Ring of Gyges", text: "If you had a ring that made you invisible, would you still act morally? Explore the relationship between morality and accountability." },
+{ title: "Theseus's Identity", text: "If your cells are constantly replacing themselves, are you the same person you were ten years ago? What constitutes personal identity over time?" },
+{ title: "The Chinese Room", text: "A person follows instructions to manipulate Chinese symbols, producing coherent responses without understanding. Does this mean the 'room' understands Chinese? Argue for or against strong AI." },
+{ title: "Plato's Cave", text: "Describe the experience of a prisoner freed from Plato's cave. Would they pity those still in the cave? Would they be believed upon returning?" },
+{ title: "Theodicy of Freedom", text: "Is free will a sufficient justification for the existence of evil? Could God have created free beings that always choose good?" },
+{ title: "Nihilism's Challenge", text: "If life has no objective meaning, is there any reason not to commit suicide? How does one find motivation in a nihilistic universe?" },
+{ title: "The Social Contract", text: "Do we have a moral obligation to obey laws? Explore the concept of the social contract and the right to rebel against an unjust government." },
+{ title: "Hard Determinism", text: "If every event is caused by prior events, is free will an illusion? Describe the implications for moral responsibility if determinism is true." },
+{ title: "Virtue Ethics in Crisis", text: "A virtuous person faces an impossible choice where every option causes harm. How does virtue ethics guide action when virtues conflict?" },
+{ title: "The Hedonistic Paradox", text: "The constant pursuit of pleasure often leads to less pleasure. Explain this paradox and what it suggests about how to live." },
+{ title: "Solipsism's Prison", text: "You can only be sure of your own mind exists. How would a true solipsist behave? Is solipsism a logically tenable position?" },
+{ title: "Omniscience and Free Will", text: "If God knows every future action, can humans truly be free? Reconcile divine foreknowledge with free will." },
+{ title: "The Paradox of Tolerance", text: "Should a tolerant society tolerate intolerance? If not, does it become intolerant itself? Explore this philosophical dilemma." },
+{ title: "The Phantom Limb", text: "A person feels pain in an amputated limb. What does this reveal about the relationship between the mind, the brain, and the body?" },
+{ title: "Zeno's Arrow", text: "Zeno argues that an arrow in flight is motionless at every instant. How does this paradox challenge our understanding of motion and time?" },
+{ title: "The Ethics of Memory", text: "If you could erase a painful memory, should you? What would be lost? Consider the ethical and identity-related implications." },
+{ title: "Moral Particularism", text: "Argue against the existence of general moral rules. Can the right action always depend on the specific context?" },
+{ title: "The Absurd Hero", text: "Like Sisyphus, we often strive for meaningless goals. How does one find happiness and purpose in the face of the absurd?" },
+{ title: "The Open Question", text: "Even if we define 'good' as 'pleasurable,' does it always follow that we should pursue it? Explore G.E. Moore's open question argument." },
+{ title: "Pascal's Wager", text: "Is it rational to believe in God as a bet? Critically analyze the pragmatic argument for belief." },
+{ title: "The Ghost in the Machine", text: "Is the mind separate from the body? Argue for or against Cartesian dualism using modern neuroscience." },
+{ title: "The Banality of Evil", text: "Explore Hannah Arendt's concept that great evil can be committed by ordinary people simply following orders and routine." },
+{ title: "The Sense-Data Argument", text: "We perceive sense-data, not objects themselves. How can we have knowledge of the external world if we are trapped behind our perceptions?" },
+{ title: "The Possibility of Altruism", text: "Is any action truly selfless? Or are we always motivated by some form of self-interest, even if it's just feeling good?" },
+{ title: "The Myth of Sisyphus", text: "Sisyphus is condemned to roll a boulder up a hill for eternity. How can he be happy? Find meaning in the struggle itself." },
+{ title: "The Identity of Indiscernibles", text: "If two objects share all exactly the same properties, are they truly identical? What does this principle imply about the world?" },
+{ title: "The Ethics of Lying", text: "Is lying always wrong? Construct a scenario where a lie seems to be the most ethical choice and defend it." },
+{ title: "The Problem of Induction", text: "The sun has risen every day in the past. Does this guarantee it will rise tomorrow? Challenge the foundation of scientific reasoning." },
+{ title: "Qualia's Mystery", text: "Describe the redness of red to someone who has been blind since birth. Why is subjective experience so difficult to explain objectively?" },
+{ title: "The Supererogatory Act", text: "What distinguishes a morally good action from a above-and-beyond heroic act? Are we obligated to be heroes?" },
+{ title: "The State of Nature", text: "Imagine life before government and social contract. Would it be, as Hobbes said, 'solitary, poor, nasty, brutish, and short'?" },
+{ title: "The Paradox of Fiction", text: "How can we feel genuine emotions for fictional characters we know don't exist? Explore this emotional response." },
+{ title: "The Gettier Problem", text: "A person has a justified true belief that turns out to be true by luck. Do they really 'know' it? Challenge the traditional definition of knowledge." },
+{ title: "The concept of Nothingness", text: "What is 'nothing'? Can we truly conceive of absolute nothingness, or is it always defined in relation to 'something'?" },
+{ title: "The Ethics of Belief", text: "Do we have an ethical obligation to believe only what is supported by sufficient evidence? Or is faith a virtue?" },
+{ title: "The Sorites Paradox", text: "If you remove one grain from a heap, it's still a heap. At what point does it stop being a heap? Explore the problem of vagueness." },
+{ title: "The is-ought Problem", text: "How can we derive an 'ought' (a moral obligation) from an 'is' (a fact about the world)? Explain Hume's guillotine." },
+{ title: "The Mind-Body Problem", text: "How do non-physical mental states (like beliefs) interact with the physical body? Propose a solution to this central problem." },
+{ title: "The Ethics of Cloning", text: "Is human cloning morally permissible? Consider issues of identity, individuality, and potential exploitation." },
+{ title: "The Paradox of Hedonism", text: "The conscious pursuit of happiness often sabotages it. How does one achieve happiness if directly seeking it is counterproductive?" },
+{ title: "The Concept of Time", text: "Is time a fundamental part of the universe or merely a human perception? Explore the philosophical nature of time." },
+{ title: "The Rights of Animals", text: "Do animals have moral rights? If so, on what basis? If not, what justifies our treatment of them?" },
+{ title: "The Problem of Other Minds", text: "How can you know that other people have conscious minds like your own? Perhaps they are philosophical zombies." },
+{ title: "The Ethics of Trolley", text: "Now, the only way to stop the trolley is to push a large man off a footbridge onto the tracks. Does this change your moral calculus?" },
+{ title: "The Meaning of Death", text: "Does the inevitability of death give life meaning or rob it of meaning? Confront the philosophy of mortality." },
+{ title: "The Just War Theory", text: "Apply the principles of jus ad bellum and jus in bello to a modern conflict. Can any war truly be 'just'?" },
+{ title: "The concept of Fairness", text: "Is fairness a universal principle or a social construct? How should resources be distributed in a society to be truly fair?" },
+{ title: "The Simulation Argument", text: "If advanced civilizations run simulations of ancestors, we are likely in one. What are the ethical implications if we could create one?" },
+{ title: "The Ethics of AI", text: "If an AI becomes sentient, what rights should it have? What are our moral obligations to artificial beings?" },
+{ title: "The Nature of Truth", text: "What is truth? Is it correspondence with reality, coherence within a system, or simply what is useful to believe?" },
+{ title: "The Free Market Ethics", text: "Are the outcomes of a completely free market inherently just? Explore the morality of capitalism." },
+{ title: "The Ethics of Whistleblowing", text: "Is leaking classified information ever morally justified? Weigh loyalty against the public's right to know." },
+{ title: "The concept of the Good Life", text: "What constitutes a 'good life'? Is it happiness, virtue, success, relationships, or something else entirely?" },
+{ title: "The Prisoner's Dilemma", text: "Two criminals are interrogated separately. Analyze the rational choice and how it leads to a worse outcome for both." },
+{ title: "The Ethics of Eating Meat", text: "Is it morally acceptable to eat meat in a world with alternatives? Consider suffering, ecology, and tradition." },
+{ title: "The Rights of Future Generations", text: "What moral obligations do we have to people who do not yet exist? How does this affect issues like climate change?" },
+{ title: "The concept of Justice", text: "Is justice about fairness, equality, merit, or need? Compare and contrast different theories of justice." },
+{ title: "The Ethics of Privacy", text: "In a digital age, is privacy a right? When, if ever, is surveillance by the state or corporations justified?" },
+{ title: "The Philosophy of Language", text: "How does language shape our thoughts and our perception of reality? Explore the Sapir-Whorf hypothesis." },
+{ title: "The Ethics of Punishment", text: "What is the justification for punishment? Is it retribution, deterrence, rehabilitation, or something else?" },
+{ title: "The concept of Beauty", text: "Is beauty objective and universal, or is it subjective and in the eye of the beholder? What is its value?" },
+{ title: "The Ethics of Euthanasia", text: "Under what circumstances, if any, is physician-assisted suicide ethically permissible?" },
+{ title: "The Philosophy of Mathematics", text: "Do mathematical entities (like numbers) exist independently of human minds, or are they inventions?" },
+{ title: "The Ethics of Immigration", text: "Do countries have a moral right to restrict immigration? What are the ethical limits of border control?" },
+{ title: "The concept of Power", text: "What is power? How is it gained, maintained, and justified? Explore philosophical analyses of power." },
+{ title: "The Ethics of Gene Editing", text: "Is it ethical to edit the human germline to eliminate diseases or enhance traits? Where do we draw the line?" },
+{ title: "The Problem of Consciousness", text: "Why and how does physical brain activity produce subjective experience? Explain the 'hard problem' of consciousness." },
+{ title: "The Ethics of Cancel Culture", text: "Analyze the ethics of public shaming and ostracism for perceived moral transgressions. Is it justice or mob rule?" },
+{ title: "The concept of the Self", text: "What is the self? Is it a soul, a narrative, a bundle of perceptions, or an illusion?" },
+{ title: "The Ethics of Reparations", text: "Do present-day societies have a moral obligation to provide reparations for historical injustices?" },
+{ title: "The Philosophy of Humor", text: "What makes something funny? Explore the incongruity theory, superiority theory, and relief theory of humor." },
+{ title: "The Ethics of Self-Defense", text: "What are the moral limits of self-defense? Does it justify lethal force against a non-lethal threat?" },
+{ title: "The concept of Trust", text: "What is the foundation of trust? How is it built, maintained, and repaired when broken?" },
+{ title: "The Ethics of Voting", text: "Do citizens have a moral obligation to vote? What if they are uninformed? Is voting a collective action problem?" },
+{ title: "The Philosophy of Art", text: "What is art? Can anything be considered art? What is its purpose and value?" },
+{ title: "The Ethics of Forgiveness", text: "Is forgiveness always a moral virtue? Are there acts that are unforgivable? What does forgiveness require?" },
+{ title: "The concept of Hope", text: "What is the nature of hope? Is it a rational attitude or a necessary illusion in the face of adversity?" },
+{ title: "The Ethics of promises", text: "Why is promise-keeping morally important? Are you obligated to keep a promise made under duress or based on a lie?" },
+{ title: "The Philosophy of Education", text: "What is the purpose of education? Is it to transmit culture, prepare for work, foster critical thinking, or something else?" },
+{ title: "The Ethics of Curiosity", text: "Is there a right to know? Are there things we should not seek to know or technologies that should not be developed?" },
+{ title: "The concept of Home", text: "What does it mean to be 'home'? Is it a place, a feeling, a community, or a state of mind?" },
+{ title: "The Ethics of Sacrifice", text: "When is sacrificing one's own interests for the sake of others morally required, versus supererogatory or foolish?" },
+{ title: "The Philosophy of Friendship", text: "What is the basis of true friendship? Is it utility, pleasure, or virtue? What are the duties of friends?" },
+{ title: "The Ethics of Paternalism", text: "When is it acceptable for a government or individual to restrict someone's freedom for their own good?" },
+{ title: "The concept of Luck", text: "How much of life is determined by luck? How should this awareness affect our judgments of success and failure?" },
+{ title: "The Ethics of Nostalgia", text: "Is nostalgia a positive force that connects us to our past or a distortion that prevents us from engaging with the present?" },
+{ title: "The Philosophy of Boredom", text: "What is boredom? Is it a modern phenomenon? What can it teach us about desire and the meaning of life?" },
+{ title: "The Ethics of Attention", text: "In an attention economy, do we have a moral responsibility to guard our attention? Is hijacking attention a form of theft?" }
+];
+
+		
+		
+        // Function to create a single prompt box
+        function createPromptBox(promptData, index) {
+            const container = document.getElementById('prompts-container');
+            const promptBox = document.createElement('div');
+            promptBox.classList.add(
+                'prompt-box', 
+                'p-6', 
+                'rounded-lg', 
+                'shadow-lg', 
+                'cursor-pointer',
+                'relative'
+            );
+            
+            // Set animation delay for staggered effect
+            promptBox.style.animationDelay = `${index * 0.05}s`;
+            
+            // Create and append the title
+            const titleElement = document.createElement('h3');
+            titleElement.classList.add('text-lg', 'font-semibold', 'text-white', 'mb-2');
+            titleElement.textContent = promptData.title;
+            promptBox.appendChild(titleElement);
+
+            // Create and append the prompt text
+            const promptTextElement = document.createElement('p');
+            promptTextElement.classList.add('text-sm', 'text-gray-200');
+            promptTextElement.textContent = promptData.text;
+            promptBox.appendChild(promptTextElement);
+
+            // Create the copy button
+            const copyButton = document.createElement('button');
+            copyButton.classList.add(
+                'copy-button', 
+                'text-white', 
+                'p-2', 
+                'rounded-full', 
+                'hover:bg-gray-700',
+                'focus:outline-none'
+            );
+            copyButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>`;
+            promptBox.appendChild(copyButton);
+
+            // Add click listener to the prompt box to copy the text
+            promptBox.addEventListener('click', () => {
+                copyToClipboard(promptData.text);
+                showCopiedAlert();
+            });
+
+            container.appendChild(promptBox);
+        }
+
+        // Function to copy text to the clipboard
+        function copyToClipboard(text) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+        }
+
+        // Function to show the "Copied" alert
+        let timeoutId;
+        function showCopiedAlert() {
+            const alert = document.getElementById('copied-alert');
+            clearTimeout(timeoutId);
+            alert.style.opacity = '1';
+            timeoutId = setTimeout(() => {
+                alert.style.opacity = '0';
+            }, 2000);
+        }
+
+        // Function to create a single floating particle
+        function createParticle() {
+            const container = document.getElementById('particle-container');
+            const particle = document.createElement('div');
+            const size = Math.floor(Math.random() * 4) + 1;
+            const delay = Math.random() * 20;
+            const left = Math.random() * 100;
+
+            particle.classList.add('particle', `size-${size}`);
+            particle.style.left = `${left}vw`;
+            particle.style.animationDelay = `-${delay}s`;
+            container.appendChild(particle);
+        }
+
+        // Generate the 100 prompt boxes and 20 particles on page load
+        window.onload = function() {
+            prompts.forEach((prompt, index) => createPromptBox(prompt, index));
+
+            for (let i = 0; i < 20; i++) {
+                createParticle();
+            }
+        };
+
+    </script>
+
+</body>
+</html>
