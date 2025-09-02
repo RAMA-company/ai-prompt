@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Prompts - Black and White Edition</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #A0A0A0; /* A subtle gray for a modern accent */
+            --secondary-color: #000000; /* True black background */
+            --glass-color: rgba(255, 255, 255, 0.03); /* More transparent glass */
+            --glass-border: rgba(255, 255, 255, 0.15); /* More transparent border */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--secondary-color);
+            color: #E2E8F0;
+            cursor: crosshair;
+            overflow-x: hidden;
+            
+            /* Dynamic Starfield background */
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+                radial-gradient(circle at 70% 80%, rgba(255, 255, 255, 0.6) 1.5px, transparent 1.5px),
+                radial-gradient(circle at 40% 50%, rgba(255, 255, 255, 0.5) 1px, transparent 1px),
+                radial-gradient(circle at 90% 10%, rgba(255, 255, 255, 0.3) 1px, transparent 1px),
+                radial-gradient(circle at 50% 90%, rgba(255, 255, 255, 0.7) 2px, transparent 2px),
+                radial-gradient(circle at 25% 75%, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+                radial-gradient(circle at 85% 25%, rgba(255, 255, 255, 0.5) 1.5px, transparent 1.5px),
+                linear-gradient(to bottom, var(--secondary-color), #000000);
+            background-size: 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 100% 100%;
+            animation: move-background 60s linear infinite;
+        }
+
+        @keyframes move-background {
+            from { background-position: 0 0; }
+            to { background-position: 500px 500px; }
+        }
+
+        .prompt-box {
+            position: relative;
+            background: var(--glass-color);
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: fadeInAndUp 0.8s forwards;
+        }
+
+        .prompt-box:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 20px rgba(0, 0, 0, 0.5), 0 0 20px var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .copy-button {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            background: rgba(200, 200, 200, 0.5);
+        }
+
+        .prompt-box:hover .copy-button {
+            opacity: 1;
+        }
+
+        .copied-message {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #10B981;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            z-index: 100;
+        }
+
+        /* Fade-in and up animation for the boxes */
+        @keyframes fadeInAndUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Modern Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Floating particles */
+        .particle {
+            position: fixed;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float-particle 20s linear infinite;
+        }
+        .particle.size-1 { width: 1px; height: 1px; animation-duration: 25s; animation-delay: -5s; }
+        .particle.size-2 { width: 2px; height: 2px; animation-duration: 30s; animation-delay: -10s; }
+        .particle.size-3 { width: 3px; height: 3px; animation-duration: 35s; animation-delay: -15s; }
+        .particle.size-4 { width: 4px; height: 4px; animation-duration: 40s; animation-delay: -20s; }
+
+        @keyframes float-particle {
+            0% { transform: translateY(100vh) translateX(0) scale(1); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-100vh) translateX(100vw) scale(0.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="p-8">
+
+    <!-- Header Section -->
+    <header class="text-center mb-12">
+        <h1 class="text-5xl font-extrabold tracking-tight text-white mb-2" style="text-shadow: 0 0 10px var(--primary-color);">
+            The Prompt Matrix
+        </h1>
+        <p class="text-lg text-gray-400 font-light max-w-2xl mx-auto">
+            A curated collection of high-quality prompts for creative and analytical exploration. Click to copy.
+        </p>
+    </header>
+
+    <!-- Prompts Grid -->
+    <div id="prompts-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+        <!-- Prompt boxes will be generated here by JavaScript -->
+    </div>
+
+    <!-- Copied Message Alert -->
+    <div id="copied-alert" class="copied-message">
+        Copied to clipboard!
+    </div>
+
+    <!-- Floating Particles -->
+    <div id="particle-container"></div>
+
+    <script>
+        // Array of 100 longer, higher-quality prompts, now with titles
+		
+	const prompts = [
+{ title: "Morning Routine", text: "Design a 15-minute morning workout routine that requires no equipment and can be done in a small space." },
+{ title: "Healthy Meal Prep", text: "Create a detailed meal plan for a week focused on high protein and leafy greens, including shopping list and prep instructions." },
+{ title: "Mental Reset", text: "Describe a 10-step evening ritual to decompress after a stressful day and promote restful sleep." },
+{ title: "Hydration Challenge", text: "Outline a 7-day water intake challenge with creative ways to track consumption and infused water recipes." },
+{ title: "Home Gym Setup", text: "List essential equipment for building an effective home gym on a budget under $200, with storage solutions." },
+{ title: "Mindful Eating", text: "Write a guide to practicing mindful eating with five exercises to improve relationship with food." },
+{ title: "Cardio Blast", text: "Design a 30-minute high-intensity interval training (HIIT) workout using only bodyweight exercises." },
+{ title: "Sleep Quality", text: "Create a checklist for optimizing bedroom environment and pre-sleep habits for better sleep quality." },
+{ title: "Flexibility Journey", text: "Outline a 30-day flexibility challenge with daily stretching routines targeting major muscle groups." },
+{ title: "Nutrition Myths", text: "Debunk five common nutrition myths with scientific evidence and practical alternatives." },
+{ title: "Stress Management", text: "Describe three breathing techniques and two meditation practices for immediate stress relief." },
+{ title: "Strength Training", text: "Design a full-body strength workout using resistance bands, with progression techniques." },
+{ title: "Healthy Snacking", text: "List 20 high-protein, low-sugar snack ideas that can be prepared in under 5 minutes." },
+{ title: "Posture Improvement", text: "Create a daily 10-minute routine to correct forward head posture and strengthen core muscles." },
+{ title: "Wellness Journal", text: "Provide 15 journal prompts for tracking physical health, mental state, and gratitude practices." },
+{ title: "Outdoor Fitness", text: "Design a park workout routine using benches and playground equipment for strength and cardio." },
+{ title: "Gut Health", text: "Outline a 7-day meal plan focused on improving gut health with probiotic and prebiotic foods." },
+{ title: "Workplace Wellness", text: "Suggest five ergonomic adjustments and three mini-workouts for office workers with sedentary jobs." },
+{ title: "Fitness Motivation", text: "List 10 strategies to maintain workout consistency during busy or low-motivation periods." },
+{ title: "Recovery Techniques", text: "Describe five post-workout recovery methods including foam rolling techniques and timing." },
+{ title: "Plant-Based Transition", text: "Create a beginner's guide to transitioning to plant-based nutrition with protein sources and meal ideas." },
+{ title: "Heart Health", text: "Design a cardio workout plan specifically aimed at improving heart health with target heart rate zones." },
+{ title: "Mind-Body Connection", text: "Outline a yoga sequence focused on building awareness of mind-body connection with breathing cues." },
+{ title: "Fitness Assessment", text: "Provide a home fitness test protocol to measure strength, endurance, and flexibility progress." },
+{ title: "Healthy Desserts", text: "Share recipes for five guilt-free desserts using natural sweeteners and nutrient-dense ingredients." },
+{ title: "Winter Wellness", text: "Create a guide to maintaining fitness and nutrition during winter months with indoor activities." },
+{ title: "Travel Workout", text: "Design a hotel room workout requiring no equipment that targets all major muscle groups." },
+{ title: "Mental Health Day", text: "Outline a full self-care day schedule with activities for mental recharge and emotional balance." },
+{ title: "Injury Prevention", text: "List 10 common workout injuries and specific exercises to prevent them with proper form guidelines." },
+{ title: "Fitness Technology", text: "Compare and contrast five fitness trackers for different goals like running, weightlifting, and sleep tracking." },
+{ title: "Nutrition Labels", text: "Create a guide to decoding nutrition labels and identifying hidden sugars and unhealthy fats." },
+{ title: "Beginner Runner", text: "Outline a couch-to-5k program with gradual progression and injury prevention tips." },
+{ title: "Home Workout Schedule", text: "Design a 6-week home workout schedule alternating strength, cardio, and active recovery days." },
+{ title: "Mindfulness Walking", text: "Describe a technique for mindfulness during walks with sensory engagement exercises." },
+{ title: "Healthy Grocery List", text: "Provide a comprehensive grocery list organized by food groups for balanced nutrition." },
+{ title: "Weight Training", text: "Create a beginner weightlifting program with compound movements and proper form instructions." },
+{ title: "Seasonal Eating", text: "Outline a seasonal eating guide for spring with recipes featuring fresh produce." },
+{ title: "Fitness Community", text: "Suggest ways to build or join a fitness accountability group with meeting structures and activities." },
+{ title: "Portion Control", text: "Describe visual methods for portion control without measuring cups or food scales." },
+{ title: "Desk Stretches", text: "Illustrate eight stretches that can be done at a desk to relieve tension and improve mobility." },
+{ title: "Smoothie Recipes", text: "Share five nutrient-packed smoothie recipes for energy, recovery, and meal replacement." },
+{ title: "Fitness Goals", text: "Provide a template for setting SMART fitness goals with tracking methods and milestone celebrations." },
+{ title: "Healthy Holidays", text: "Create a strategy for maintaining health habits during holiday seasons with modification ideas." },
+{ title: "Water Workout", text: "Design a pool-based workout for low-impact cardio and strength training." },
+{ title: "Mental Resilience", text: "Outline a 14-day mental toughness training program with daily challenges and reflection exercises." },
+{ title: "Food Journaling", text: "Describe an effective food journaling method with categories beyond just calorie tracking." },
+{ title: "Balance Training", text: "List 10 exercises to improve balance and prevent falls, with progression variations." },
+{ title: "Meal Timing", text: "Explain the concept of nutrient timing with sample meal schedules for different fitness goals." },
+{ title: "Fitness Podcast", text: "Outline episodes for a fitness podcast series covering topics from beginner tips to expert interviews." },
+{ title: "Warm-Up Routine", text: "Create a dynamic warm-up routine to prepare for different types of workouts." },
+{ title: "Healthy Cooking", text: "Share five techniques for cooking vegetables to maximize nutrient retention and flavor." },
+{ title: "Endurance Building", text: "Design a 8-week endurance building program for cycling with distance progression." },
+{ title: "Sleep Routine", text: "Outline a step-by-step bedtime routine to improve sleep quality and duration." },
+{ title: "Nutrition for Athletes", text: "Create a nutrition guide for endurance athletes focusing on carb loading and recovery foods." },
+{ title: "Home Fitness Challenges", text: "Design a 30-day home fitness challenge with daily varying exercises and difficulty levels." },
+{ title: "Stress Relief Yoga", text: "Describe a gentle yoga sequence specifically for stress relief and nervous system calming." },
+{ title: "Healthy Breakfasts", text: "Provide seven quick and healthy breakfast recipes for busy weekday mornings." },
+{ title: "Fitness for Seniors", text: "Outline a safe exercise program for seniors focusing on mobility, balance, and strength." },
+{ title: "Mindful Movement", text: "Create a guide to incorporating mindfulness into everyday movements and activities." },
+{ title: "Intermittent Fasting", text: "Explain different intermittent fasting protocols and provide a beginner implementation plan." },
+{ title: "Workout Music", text: "Curate a workout playlist structure with tempo changes matching different exercise phases." },
+{ title: "Healthy Lunch Ideas", text: "List 15 packed lunch ideas that are nutritious, portable, and require no reheating." },
+{ title: "Outdoor Activities", text: "Suggest ten outdoor activities that provide good cardiovascular exercise and nature connection." },
+{ title: "Postpartum Fitness", text: "Create a safe postpartum exercise plan with progression timelines and precautions." },
+{ title: "Nutrition Education", text: "Design a 4-week nutrition education program covering macros, micronutrients, and meal planning." },
+{ title: "Active Commuting", text: "Outline ways to incorporate more activity into daily commuting with safety tips." },
+{ title: "Fitness Retreat", text: "Plan a 3-day wellness retreat itinerary with workouts, meals, and relaxation activities." },
+{ title: "Healthy Fats", text: "Explain the importance of healthy fats and provide ten food sources with serving ideas." },
+{ title: "Bodyweight Progressions", text: "Show progressions and regressions for five fundamental bodyweight exercises." },
+{ title: "Mental Health Check", text: "Create a weekly mental health check-in template with reflection questions and action steps." },
+{ title: "Seasonal Allergies", text: "Provide strategies for managing seasonal allergies through nutrition and exercise timing." },
+{ title: "Fitness App Review", text: "Compare three popular fitness apps for different user needs and technical abilities." },
+{ title: "Healthy Baking", text: "Share techniques for baking with alternative flours and natural sweeteners." },
+{ title: "Park Workout", text: "Design a full-body workout using only park benches and open space." },
+{ title: "Sleep Tracking", text: "Explain different sleep tracking methods and how to interpret the data for improvements." },
+{ title: "Nutrition for Brain", text: "List ten foods that support brain health with recipes and preparation ideas." },
+{ title: "Kettlebell Workout", text: "Create a beginner kettlebell workout with safety guidelines and form cues." },
+{ title: "Wellness Vision Board", text: "Guide through creating a wellness vision board with physical and mental health goals." },
+{ title: "Healthy BBQ", text: "Provide recipes and tips for a healthy barbecue with lean proteins and vegetable options." },
+{ title: "Stair Workout", text: "Design an intense stair workout for cardio and leg strength with interval structure." },
+{ title: "Digital Detox", text: "Outline a 24-hour digital detox plan with alternative activities for mental wellness." },
+{ title: "Prehab Routine", text: "Create a daily prehab routine for runners focusing on injury-prone areas." },
+{ title: "Smoothie Bowls", text: "Share five elaborate smoothie bowl recipes with topping combinations for nutrition." },
+{ title: "Fitness Podcast Topics", text: "List 20 episode ideas for a fitness podcast covering various aspects of health." },
+{ title: "Home Garden Nutrition", text: "Plan a small home garden for growing nutrient-dense vegetables and herbs." },
+{ title: "Evening Unwind", text: "Describe a 7-step evening routine to transition from work stress to home relaxation." },
+{ title: "Exercise Variations", text: "Provide variations for common exercises to accommodate different fitness levels." },
+{ title: "Healthy Convenience", text: "List healthy convenience foods and quick meal solutions for time-crunched days." },
+{ title: "Fitness Through Ages", text: "Outline age-appropriate fitness activities for decades from 20s to 70s." },
+{ title: "Mindful Drinking", text: "Create a guide to mindful alcohol consumption with alternative social drinks." },
+{ title: "Resistance Band Workout", text: "Design a full-body resistance band workout with different tension levels." },
+{ title: "Seasonal Depression", text: "Provide exercise and nutrition strategies to combat seasonal affective disorder." },
+{ title: "Fitness Photography", text: "Tips for documenting fitness progress through photography with lighting and angles." },
+{ title: "Healthy Pizza", text: "Share recipes for three healthy pizza alternatives with nutrient-dense crusts and toppings." },
+{ title: "Daily Step Goal", text: "Outline creative ways to increase daily step count with tracking methods." },
+{ title: "Workout Partner", text: "Create guidelines for an effective workout partnership with safety and motivation tips." },
+{ title: "Fermented Foods", text: "Explain the benefits of fermented foods and provide beginner recipes." },
+{ title: "High-Altitude Training", text: "Describe training adjustments and nutrition needs for high-altitude activities." },
+{ title: "Wellness Bingo", text: "Create a wellness bingo card with daily health activities for a month." },
+{ title: "Foot Health", text: "Outline exercises and care routines for maintaining healthy feet for athletes." },
+{ title: "Healthy Picnic", text: "Plan a healthy picnic menu with portable foods and outdoor activity ideas." }
+];
+		
+        // Function to create a single prompt box
+        function createPromptBox(promptData, index) {
+            const container = document.getElementById('prompts-container');
+            const promptBox = document.createElement('div');
+            promptBox.classList.add(
+                'prompt-box', 
+                'p-6', 
+                'rounded-lg', 
+                'shadow-lg', 
+                'cursor-pointer',
+                'relative'
+            );
+            
+            // Set animation delay for staggered effect
+            promptBox.style.animationDelay = `${index * 0.05}s`;
+            
+            // Create and append the title
+            const titleElement = document.createElement('h3');
+            titleElement.classList.add('text-lg', 'font-semibold', 'text-white', 'mb-2');
+            titleElement.textContent = promptData.title;
+            promptBox.appendChild(titleElement);
+
+            // Create and append the prompt text
+            const promptTextElement = document.createElement('p');
+            promptTextElement.classList.add('text-sm', 'text-gray-200');
+            promptTextElement.textContent = promptData.text;
+            promptBox.appendChild(promptTextElement);
+
+            // Create the copy button
+            const copyButton = document.createElement('button');
+            copyButton.classList.add(
+                'copy-button', 
+                'text-white', 
+                'p-2', 
+                'rounded-full', 
+                'hover:bg-gray-700',
+                'focus:outline-none'
+            );
+            copyButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>`;
+            promptBox.appendChild(copyButton);
+
+            // Add click listener to the prompt box to copy the text
+            promptBox.addEventListener('click', () => {
+                copyToClipboard(promptData.text);
+                showCopiedAlert();
+            });
+
+            container.appendChild(promptBox);
+        }
+
+        // Function to copy text to the clipboard
+        function copyToClipboard(text) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+        }
+
+        // Function to show the "Copied" alert
+        let timeoutId;
+        function showCopiedAlert() {
+            const alert = document.getElementById('copied-alert');
+            clearTimeout(timeoutId);
+            alert.style.opacity = '1';
+            timeoutId = setTimeout(() => {
+                alert.style.opacity = '0';
+            }, 2000);
+        }
+
+        // Function to create a single floating particle
+        function createParticle() {
+            const container = document.getElementById('particle-container');
+            const particle = document.createElement('div');
+            const size = Math.floor(Math.random() * 4) + 1;
+            const delay = Math.random() * 20;
+            const left = Math.random() * 100;
+
+            particle.classList.add('particle', `size-${size}`);
+            particle.style.left = `${left}vw`;
+            particle.style.animationDelay = `-${delay}s`;
+            container.appendChild(particle);
+        }
+
+        // Generate the 100 prompt boxes and 20 particles on page load
+        window.onload = function() {
+            prompts.forEach((prompt, index) => createPromptBox(prompt, index));
+
+            for (let i = 0; i < 20; i++) {
+                createParticle();
+            }
+        };
+
+    </script>
+
+</body>
+</html>

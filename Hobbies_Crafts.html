@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Prompts - Black and White Edition</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #A0A0A0; /* A subtle gray for a modern accent */
+            --secondary-color: #000000; /* True black background */
+            --glass-color: rgba(255, 255, 255, 0.03); /* More transparent glass */
+            --glass-border: rgba(255, 255, 255, 0.15); /* More transparent border */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--secondary-color);
+            color: #E2E8F0;
+            cursor: crosshair;
+            overflow-x: hidden;
+            
+            /* Dynamic Starfield background */
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+                radial-gradient(circle at 70% 80%, rgba(255, 255, 255, 0.6) 1.5px, transparent 1.5px),
+                radial-gradient(circle at 40% 50%, rgba(255, 255, 255, 0.5) 1px, transparent 1px),
+                radial-gradient(circle at 90% 10%, rgba(255, 255, 255, 0.3) 1px, transparent 1px),
+                radial-gradient(circle at 50% 90%, rgba(255, 255, 255, 0.7) 2px, transparent 2px),
+                radial-gradient(circle at 25% 75%, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+                radial-gradient(circle at 85% 25%, rgba(255, 255, 255, 0.5) 1.5px, transparent 1.5px),
+                linear-gradient(to bottom, var(--secondary-color), #000000);
+            background-size: 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 100% 100%;
+            animation: move-background 60s linear infinite;
+        }
+
+        @keyframes move-background {
+            from { background-position: 0 0; }
+            to { background-position: 500px 500px; }
+        }
+
+        .prompt-box {
+            position: relative;
+            background: var(--glass-color);
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: fadeInAndUp 0.8s forwards;
+        }
+
+        .prompt-box:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 20px rgba(0, 0, 0, 0.5), 0 0 20px var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .copy-button {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            background: rgba(200, 200, 200, 0.5);
+        }
+
+        .prompt-box:hover .copy-button {
+            opacity: 1;
+        }
+
+        .copied-message {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #10B981;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            z-index: 100;
+        }
+
+        /* Fade-in and up animation for the boxes */
+        @keyframes fadeInAndUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Modern Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Floating particles */
+        .particle {
+            position: fixed;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float-particle 20s linear infinite;
+        }
+        .particle.size-1 { width: 1px; height: 1px; animation-duration: 25s; animation-delay: -5s; }
+        .particle.size-2 { width: 2px; height: 2px; animation-duration: 30s; animation-delay: -10s; }
+        .particle.size-3 { width: 3px; height: 3px; animation-duration: 35s; animation-delay: -15s; }
+        .particle.size-4 { width: 4px; height: 4px; animation-duration: 40s; animation-delay: -20s; }
+
+        @keyframes float-particle {
+            0% { transform: translateY(100vh) translateX(0) scale(1); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-100vh) translateX(100vw) scale(0.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="p-8">
+
+    <!-- Header Section -->
+    <header class="text-center mb-12">
+        <h1 class="text-5xl font-extrabold tracking-tight text-white mb-2" style="text-shadow: 0 0 10px var(--primary-color);">
+            The Prompt Matrix
+        </h1>
+        <p class="text-lg text-gray-400 font-light max-w-2xl mx-auto">
+            A curated collection of high-quality prompts for creative and analytical exploration. Click to copy.
+        </p>
+    </header>
+
+    <!-- Prompts Grid -->
+    <div id="prompts-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+        <!-- Prompt boxes will be generated here by JavaScript -->
+    </div>
+
+    <!-- Copied Message Alert -->
+    <div id="copied-alert" class="copied-message">
+        Copied to clipboard!
+    </div>
+
+    <!-- Floating Particles -->
+    <div id="particle-container"></div>
+
+    <script>
+        // Array of 100 longer, higher-quality prompts, now with titles
+		
+		const prompts = [
+{ title: "Beginner Knitting", text: "Create a step-by-step guide to knitting a simple scarf with worsted weight yarn and size 8 needles." },
+{ title: "Herb Garden", text: "Design a windowsill herb garden with container selection, soil mix, and five easy-to-grow herbs." },
+{ title: "DIY Candles", text: "Outline the process of making soy candles with essential oils including safety precautions and container options." },
+{ title: "Watercolor Basics", text: "Provide a beginner watercolor tutorial covering brush techniques, color mixing, and simple landscape painting." },
+{ title: "Woodworking Project", text: "Create plans for building a simple bookshelf using basic tools and pine lumber with cut list." },
+{ title: "Embroidery Kit", text: "Design a beginner embroidery kit with floral patterns, thread selection, and stitch instructions." },
+{ title: "Succulent Arrangement", text: "Guide through creating a succulent terrarium with drainage layers, soil mix, and plant arrangement tips." },
+{ title: "DIY Soap Making", text: "Outline cold process soap making with lye safety, ingredient measurements, and molding techniques." },
+{ title: "Origami Collection", text: "Provide instructions for creating an origami mobile with paper crane variations and assembly." },
+{ title: "Scrapbooking Layout", text: "Design a travel-themed scrapbook page with photo placement ideas and embellishment techniques." },
+{ title: "Macrame Plant Hanger", text: "Create a tutorial for a bohemian macrame plant hanger with knot diagrams and length calculations." },
+{ title: "DIY Birdhouse", text: "Provide plans for building a rustic birdhouse with specific dimensions and predator protection features." },
+{ title: "Pottery Basics", text: "Outline hand-building pottery techniques including coil, slab, and pinch methods with drying instructions." },
+{ title: "Quilt Pattern", text: "Design a simple patchwork quilt pattern with fabric requirements and sewing sequence." },
+{ title: "DIY Beauty Products", text: "Create recipes for three natural beauty products using kitchen ingredients with storage guidelines." },
+{ title: "Model Building", text: "Provide techniques for building plastic model kits with painting, decal application, and display options." },
+{ title: "Pressed Flowers", text: "Guide through creating pressed flower art with pressing methods and framing techniques." },
+{ title: "Leather Working", text: "Outline basic leather working techniques for creating a simple wallet with tool recommendations." },
+{ title: "DIY Puzzles", text: "Design a method for creating custom jigsaw puzzles from personal photographs with cutting patterns." },
+{ title: "Beaded Jewelry", text: "Provide instructions for creating beaded bracelets with pattern reading and clasp attachment." },
+{ title: "Container Gardening", text: "Create a guide to container vegetable gardening with space optimization and companion planting." },
+{ title: "DIY Musical Instrument", text: "Outline construction of simple musical instruments from household items with playing techniques." },
+{ title: "Paper Marbling", text: "Describe the process of paper marbling with oil paints and water bath techniques." },
+{ title: "Wood Burning", text: "Provide a beginner wood burning tutorial with safety tips and simple design transfer methods." },
+{ title: "Yarn Dyeing", text: "Guide through natural yarn dyeing using plants like onion skins and turmeric with colorfast instructions." },
+{ title: "DIY Board Game", text: "Design a simple board game with rule creation, component making, and playtesting guidelines." },
+{ title: "Mosaic Art", text: "Outline the process of creating a mosaic picture frame with material selection and adhesive techniques." },
+{ title: "DIY Hammock", text: "Provide instructions for weaving a rope hammock with support structure and weight capacity calculations." },
+{ title: "Basket Weaving", text: "Create a tutorial for traditional basket weaving with natural materials and pattern variations." },
+{ title: "DIY Photography", text: "Design a pinhole camera from everyday materials with film loading and development instructions." },
+{ title: "Fabric Printing", text: "Outline block printing techniques on fabric with design carving and printing pad preparation." },
+{ title: "DIY Dollhouse", text: "Provide plans for building a dollhouse with room divisions and furniture making techniques." },
+{ title: "Rock Tumbling", text: "Guide through rock tumbling process with grit stages, timing, and polishing techniques." },
+{ title: "DIY Wind Chimes", text: "Create instructions for making bamboo wind chimes with tuning and hanging balance." },
+{ title: "Candle Decorating", text: "Outline techniques for decorating candles with embeds, layers, and carving methods." },
+{ title: "DIY Calendar", text: "Design a perpetual calendar using wood or cardboard with date changing mechanism." },
+{ title: "Potato Printing", text: "Provide techniques for potato stamp printing on fabric and paper with design preservation." },
+{ title: "DIY Incense", text: "Guide through making natural incense cones with herb combinations and binding agents." },
+{ title: "Model Railroad", text: "Outline building a model railroad layout with landscaping techniques and electrical wiring." },
+{ title: "DIY Terrarium", text: "Create a closed ecosystem terrarium with moisture balance and plant selection guidelines." },
+{ title: "Bread Baking", text: "Provide a sourdough bread recipe from starter cultivation to baking techniques." },
+{ title: "DIY Stationery", text: "Design techniques for handmade paper making with flower embeds and pressing methods." },
+{ title: "Kite Making", text: "Outline construction of a diamond kite with material selection and flying balance tips." },
+{ title: "DIY Bird Feeder", text: "Create plans for building a squirrel-proof bird feeder with feeding mechanisms and mounting." },
+{ title: "String Art", text: "Provide patterns for string art portraits with nail placement and thread wrapping techniques." },
+{ title: "DIY Perfume", text: "Guide through creating custom perfumes with note combinations and alcohol dilution ratios." },
+{ title: "Model Rockets", text: "Outline building and launching model rockets with safety guidelines and recovery systems." },
+{ title: "DIY Puzzles", text: "Design a 3D puzzle from wood or cardboard with interlocking pieces and assembly instructions." },
+{ title: "Natural Dyes", text: "Provide recipes for natural fabric dyes from kitchen waste with color extraction methods." },
+{ title: "DIY Instruments", text: "Create plans for building a cigar box guitar with stringing and tuning instructions." },
+{ title: "Paper Quilling", text: "Outline techniques for paper quilling with tool use and design assembly methods." },
+{ title: "DIY Furniture", text: "Provide plans for building a floating shelf with hidden brackets and weight distribution." },
+{ title: "Batik Technique", text: "Guide through batik fabric dyeing with wax application and color layering techniques." },
+{ title: "DIY Games", text: "Design an outdoor yard game with scoring system and construction materials list." },
+{ title: "Pottery Decoration", text: "Outline techniques for decorating bisque pottery with glazing and underglaze methods." },
+{ title: "DIY Lighting", text: "Create instructions for making a mason jar pendant light with wiring safety and installation." },
+{ title: "Wood Carving", text: "Provide beginner wood carving techniques with knife safety and grain direction understanding." },
+{ title: "DIY Cosplay", text: "Guide through creating a simple cosplay costume with material selection and assembly techniques." },
+{ title: "Model Buildings", text: "Outline constructing architectural models with scale measurements and detailing techniques." },
+{ title: "DIY Storage", text: "Design storage solutions from recycled materials with compartmentalization ideas." },
+{ title: "Glass Etching", text: "Provide techniques for glass etching with cream applications and stencil creation." },
+{ title: "DIY Toys", text: "Create plans for making wooden toys with smooth finishing and child-safe designs." },
+{ title: "Paper Making", text: "Outline handmade paper making with blender techniques and drying methods." },
+{ title: "DIY Decor", text: "Design wall art from found objects with composition balance and hanging systems." },
+{ title: "Bead Weaving", text: "Provide instructions for bead weaving techniques with loom setup and pattern reading." },
+{ title: "DIY Instruments", text: "Guide through making percussion instruments from household items with rhythm patterns." },
+{ title: "Model Landscapes", text: "Outline creating model landscapes with papier-mâché techniques and painting methods." },
+{ title: "DIY Gifts", text: "Create personalized gift ideas with customization techniques and packaging ideas." },
+{ title: "Fabric Flowers", text: "Provide patterns for fabric flower making with stem attachment and arrangement techniques." },
+{ title: "DIY Puzzles", text: "Design a secret compartment box with puzzle opening mechanism and construction plans." },
+{ title: "Metal Stamping", text: "Outline metal stamping techniques for jewelry making with alignment and depth control." },
+{ title: "DIY Organizers", text: "Create plans for making desk organizers with section customization and material options." },
+{ title: "Paper Engineering", text: "Provide techniques for pop-up card creation with folding mechanisms and design transfer." },
+{ title: "DIY Holiday Decor", text: "Guide through making holiday decorations with theme variations and storage solutions." },
+{ title: "Model Ships", text: "Outline building model ships with rigging techniques and display stand construction." },
+{ title: "DIY Beauty", text: "Create recipes for bath bombs with molding techniques and color dispersion methods." },
+{ title: "Wood Finishing", text: "Provide techniques for wood finishing with stain application and protective coating." },
+{ title: "DIY Accessories", text: "Design fashion accessories from unconventional materials with wearability considerations." },
+{ title: "Paper Cutting", text: "Outline paper cutting art with blade safety and intricate pattern techniques." },
+{ title: "DIY Science", text: "Guide through creating home science experiments with material lists and safety precautions." },
+{ title: "Model Cars", text: "Provide techniques for model car customization with painting and detailing methods." },
+{ title: "DIY Home Repair", text: "Create basic home repair toolkit with essential tools and maintenance schedules." },
+{ title: "Fabric Recycling", text: "Outline techniques for repurposing old clothing into new items with pattern adaptation." },
+{ title: "DIY Pets", text: "Design pet toys and furniture with safety considerations and durability testing." },
+{ title: "Paper Mache", text: "Provide techniques for paper mache sculpture with armature building and smoothing methods." },
+{ title: "DIY Electronics", text: "Guide through simple electronics projects with circuit building and soldering basics." },
+{ title: "Model Planes", text: "Outline building model airplanes with aerodynamics considerations and launching techniques." },
+{ title: "DIY Gardening", text: "Create self-watering plant system designs with reservoir calculations and wicking materials." },
+{ title: "Bead Embroidery", text: "Provide techniques for bead embroidery on fabric with backing stabilization and design transfer." },
+{ title: "DIY Musical", text: "Design homemade instruments orchestra with tuning methods and ensemble playing guidelines." },
+{ title: "Wood Turning", text: "Outline basic wood turning techniques with lathe safety and tool control." },
+{ title: "DIY Photography", text: "Create techniques for homemade camera filters with material effects and attachment methods." },
+{ title: "Model Trees", text: "Provide methods for making model trees with natural materials and scale accuracy." },
+{ title: "DIY Storage", text: "Design under-bed storage solutions with rolling mechanisms and compartment designs." },
+{ title: "Fabric Painting", text: "Outline fabric painting techniques with brush types and heat setting methods." },
+{ title: "DIY Puzzles", text: "Create 3D puzzle designs with interlocking mechanisms and solution guidelines." }
+];
+		
+		
+        // Function to create a single prompt box
+        function createPromptBox(promptData, index) {
+            const container = document.getElementById('prompts-container');
+            const promptBox = document.createElement('div');
+            promptBox.classList.add(
+                'prompt-box', 
+                'p-6', 
+                'rounded-lg', 
+                'shadow-lg', 
+                'cursor-pointer',
+                'relative'
+            );
+            
+            // Set animation delay for staggered effect
+            promptBox.style.animationDelay = `${index * 0.05}s`;
+            
+            // Create and append the title
+            const titleElement = document.createElement('h3');
+            titleElement.classList.add('text-lg', 'font-semibold', 'text-white', 'mb-2');
+            titleElement.textContent = promptData.title;
+            promptBox.appendChild(titleElement);
+
+            // Create and append the prompt text
+            const promptTextElement = document.createElement('p');
+            promptTextElement.classList.add('text-sm', 'text-gray-200');
+            promptTextElement.textContent = promptData.text;
+            promptBox.appendChild(promptTextElement);
+
+            // Create the copy button
+            const copyButton = document.createElement('button');
+            copyButton.classList.add(
+                'copy-button', 
+                'text-white', 
+                'p-2', 
+                'rounded-full', 
+                'hover:bg-gray-700',
+                'focus:outline-none'
+            );
+            copyButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>`;
+            promptBox.appendChild(copyButton);
+
+            // Add click listener to the prompt box to copy the text
+            promptBox.addEventListener('click', () => {
+                copyToClipboard(promptData.text);
+                showCopiedAlert();
+            });
+
+            container.appendChild(promptBox);
+        }
+
+        // Function to copy text to the clipboard
+        function copyToClipboard(text) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+        }
+
+        // Function to show the "Copied" alert
+        let timeoutId;
+        function showCopiedAlert() {
+            const alert = document.getElementById('copied-alert');
+            clearTimeout(timeoutId);
+            alert.style.opacity = '1';
+            timeoutId = setTimeout(() => {
+                alert.style.opacity = '0';
+            }, 2000);
+        }
+
+        // Function to create a single floating particle
+        function createParticle() {
+            const container = document.getElementById('particle-container');
+            const particle = document.createElement('div');
+            const size = Math.floor(Math.random() * 4) + 1;
+            const delay = Math.random() * 20;
+            const left = Math.random() * 100;
+
+            particle.classList.add('particle', `size-${size}`);
+            particle.style.left = `${left}vw`;
+            particle.style.animationDelay = `-${delay}s`;
+            container.appendChild(particle);
+        }
+
+        // Generate the 100 prompt boxes and 20 particles on page load
+        window.onload = function() {
+            prompts.forEach((prompt, index) => createPromptBox(prompt, index));
+
+            for (let i = 0; i < 20; i++) {
+                createParticle();
+            }
+        };
+
+    </script>
+
+</body>
+</html>

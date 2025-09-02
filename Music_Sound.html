@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Prompts - Black and White Edition</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #A0A0A0; /* A subtle gray for a modern accent */
+            --secondary-color: #000000; /* True black background */
+            --glass-color: rgba(255, 255, 255, 0.03); /* More transparent glass */
+            --glass-border: rgba(255, 255, 255, 0.15); /* More transparent border */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--secondary-color);
+            color: #E2E8F0;
+            cursor: crosshair;
+            overflow-x: hidden;
+            
+            /* Dynamic Starfield background */
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+                radial-gradient(circle at 70% 80%, rgba(255, 255, 255, 0.6) 1.5px, transparent 1.5px),
+                radial-gradient(circle at 40% 50%, rgba(255, 255, 255, 0.5) 1px, transparent 1px),
+                radial-gradient(circle at 90% 10%, rgba(255, 255, 255, 0.3) 1px, transparent 1px),
+                radial-gradient(circle at 50% 90%, rgba(255, 255, 255, 0.7) 2px, transparent 2px),
+                radial-gradient(circle at 25% 75%, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+                radial-gradient(circle at 85% 25%, rgba(255, 255, 255, 0.5) 1.5px, transparent 1.5px),
+                linear-gradient(to bottom, var(--secondary-color), #000000);
+            background-size: 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 100% 100%;
+            animation: move-background 60s linear infinite;
+        }
+
+        @keyframes move-background {
+            from { background-position: 0 0; }
+            to { background-position: 500px 500px; }
+        }
+
+        .prompt-box {
+            position: relative;
+            background: var(--glass-color);
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: fadeInAndUp 0.8s forwards;
+        }
+
+        .prompt-box:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 20px rgba(0, 0, 0, 0.5), 0 0 20px var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .copy-button {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            background: rgba(200, 200, 200, 0.5);
+        }
+
+        .prompt-box:hover .copy-button {
+            opacity: 1;
+        }
+
+        .copied-message {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #10B981;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            z-index: 100;
+        }
+
+        /* Fade-in and up animation for the boxes */
+        @keyframes fadeInAndUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Modern Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Floating particles */
+        .particle {
+            position: fixed;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float-particle 20s linear infinite;
+        }
+        .particle.size-1 { width: 1px; height: 1px; animation-duration: 25s; animation-delay: -5s; }
+        .particle.size-2 { width: 2px; height: 2px; animation-duration: 30s; animation-delay: -10s; }
+        .particle.size-3 { width: 3px; height: 3px; animation-duration: 35s; animation-delay: -15s; }
+        .particle.size-4 { width: 4px; height: 4px; animation-duration: 40s; animation-delay: -20s; }
+
+        @keyframes float-particle {
+            0% { transform: translateY(100vh) translateX(0) scale(1); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-100vh) translateX(100vw) scale(0.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="p-8">
+
+    <!-- Header Section -->
+    <header class="text-center mb-12">
+        <h1 class="text-5xl font-extrabold tracking-tight text-white mb-2" style="text-shadow: 0 0 10px var(--primary-color);">
+            The Prompt Matrix
+        </h1>
+        <p class="text-lg text-gray-400 font-light max-w-2xl mx-auto">
+            A curated collection of high-quality prompts for creative and analytical exploration. Click to copy.
+        </p>
+    </header>
+
+    <!-- Prompts Grid -->
+    <div id="prompts-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+        <!-- Prompt boxes will be generated here by JavaScript -->
+    </div>
+
+    <!-- Copied Message Alert -->
+    <div id="copied-alert" class="copied-message">
+        Copied to clipboard!
+    </div>
+
+    <!-- Floating Particles -->
+    <div id="particle-container"></div>
+
+    <script>
+        // Array of 100 longer, higher-quality prompts, now with titles
+		
+		const prompts = [
+{ title: "Lyric Writing", text: "Write lyrics for a folk song about a train journey through changing landscapes with metaphorical meaning." },
+{ title: "Genre Fusion", text: "Compose a piece blending classical string quartet with electronic beats and atmospheric synths." },
+{ title: "Instrumental Piece", text: "Create a piano composition inspired by ocean waves with dynamic changes and rhythmic patterns." },
+{ title: "Song Structure", text: "Analyze and recreate the song structure of a classic pop song with verse, chorus, bridge variations." },
+{ title: "Sound Design", text: "Design original sound effects for a fantasy game using household items and digital processing." },
+{ title: "Vocal Harmony", text: "Write three-part vocal harmonies for an acapella arrangement of a modern pop song." },
+{ title: "Rhythm Exercise", text: "Create a complex rhythm pattern using polyrhythms for percussion ensemble with score notation." },
+{ title: "Film Scoring", text: "Compose a short film score for a suspense scene using strings and percussion with tension building." },
+{ title: "Music Production", text: "Outline the production process for a lo-fi hip hop track with sample chopping and drum programming." },
+{ title: "Instrument Creation", text: "Design a hypothetical musical instrument with unique sound production method and notation system." },
+{ title: "Lyric Analysis", text: "Analyze the lyrical themes in protest songs from the 1960s with modern application ideas." },
+{ title: "Orchestration", text: "Orchestrate a simple melody for full orchestra with instrument pairing suggestions and dynamics." },
+{ title: "Audio Engineering", text: "Describe microphone placement techniques for recording a drum kit in a home studio environment." },
+{ title: "Music Theory", text: "Create exercises for understanding modal interchange with chord progression examples." },
+{ title: "Songwriting Prompt", text: "Write a song from the perspective of an abandoned building watching generations change." },
+{ title: "Electronic Music", text: "Design a patch for a modular synthesizer creating evolving atmospheric textures." },
+{ title: "Vocal Techniques", text: "Outline vocal warm-up exercises for range expansion and breath control with audio examples." },
+{ title: "World Music", text: "Compose a piece combining West African rhythms with Eastern European melody instruments." },
+{ title: "Music History", text: "Create a timeline of electronic music development with key innovators and technological advancements." },
+{ title: "Improvisation", text: "Provide a framework for jazz improvisation over blues changes with scale choices and phrasing." },
+{ title: "Arrangement", text: "Arrange a traditional children's song for marching band with instrumentation and marching patterns." },
+{ title: "Music Therapy", text: "Design a music therapy session for stress reduction with instrument choices and activity flow." },
+{ title: "Podcast Music", text: "Compose theme music for a true crime podcast with mood setting and signature motifs." },
+{ title: "Instrument Maintenance", text: "Create a guide for maintaining acoustic guitar with cleaning, string changing, and storage." },
+{ title: "Music Business", text: "Outline a plan for independent music release with distribution, promotion, and royalty collection." },
+{ title: "Chord Progressions", text: "Generate emotional chord progressions using extended chords and voice leading principles." },
+{ title: "Field Recording", text: "Design a field recording expedition to capture urban soundscapes with equipment recommendations." },
+{ title: "Music Education", text: "Create a lesson plan for teaching music notation to children using games and activities." },
+{ title: "Performance Anxiety", text: "Develop techniques for managing stage fright with breathing exercises and mental preparation." },
+{ title: "Hybrid Scoring", text: "Compose for hybrid orchestra blending traditional instruments with electronic elements." },
+{ title: "Lyric Writing", text: "Write lyrics about digital loneliness in modern society with metaphor and rhyme schemes." },
+{ title: "Genre Study", text: "Analyze the characteristics of trip-hop music with rhythm patterns and production techniques." },
+{ title: "Instrument Tutorial", text: "Create a beginner harmonica tutorial with bending techniques and simple blues riffs." },
+{ title: "Music Software", text: "Compare digital audio workstations for different production needs with workflow descriptions." },
+{ title: "Song Analysis", text: "Analyze the production techniques in a commercially successful pop song with stem separation ideas." },
+{ title: "Experimental Music", text: "Compose a piece using only non-traditional sound sources with graphic notation." },
+{ title: "Vocal Effects", text: "Design signal chain for vocal effects including compression, reverb, and delay settings." },
+{ title: "Music Copyright", text: "Explain music copyright laws with sample clearance procedures and fair use guidelines." },
+{ title: "Instrument History", text: "Trace the evolution of the violin through different cultures and musical periods." },
+{ title: "Music Psychology", text: "Explore how music affects consumer behavior in retail environments with tempo studies." },
+{ title: "Recording Techniques", text: "Describe techniques for recording acoustic guitar in untreated spaces with microphone choices." },
+{ title: "Music Notation", text: "Create exercises for learning to read drum notation with rhythm complexity progression." },
+{ title: "Songwriting Collaboration", text: "Develop methods for remote songwriting collaboration with file sharing and communication tools." },
+{ title: "Audio Restoration", text: "Outline process for restoring vintage recordings with noise reduction and EQ techniques." },
+{ title: "Music Festivals", text: "Plan a music festival lineup with stage scheduling and artist booking considerations." },
+{ title: "Instrument Design", text: "Design an ergonomic string instrument for players with physical limitations." },
+{ title: "Music Criticism", text: "Develop framework for constructive music criticism with evaluation criteria examples." },
+{ title: "Live Sound", text: "Create monitor mixing strategy for live performance with feedback prevention techniques." },
+{ title: "Music Memory", text: "Design exercises for improving musical memory with repetition and association techniques." },
+{ title: "Cultural Music", text: "Explore traditional Maori music with instrumentation and cultural significance." },
+{ title: "Music Technology", text: "Explain MIDI protocol applications in modern music production with controller mappings." },
+{ title: "Song Form", text: "Analyze through-composed song forms with examples from art song repertoire." },
+{ title: "Audio Podcasting", text: "Design audio branding for podcast with theme music, transitions, and sound effects." },
+{ title: "Music Anthropology", text: "Study music's role in ritual ceremonies across different cultures with audio examples." },
+{ title: "Instrument Collection", text: "Catalog rare musical instruments with historical significance and sound descriptions." },
+{ title: "Music Marketing", text: "Create social media marketing plan for independent musician with content calendar." },
+{ title: "Sound Healing", text: "Explore sound healing practices with singing bowls and frequency therapy explanations." },
+{ title: "Music Transcription", text: "Transcribe complex jazz solo with notation software and improvisation analysis." },
+{ title: "Audio Book", text: "Design soundscape for audio book production with ambient beds and character motifs." },
+{ title: "Music Architecture", text: "Explore architectural acoustics in famous concert halls with design elements." },
+{ title: "Instrument Digital", text: "Create programming tutorial for virtual instrument using sampling techniques." },
+{ title: "Music Law", text: "Explain music licensing for film and television with synchronization process." },
+{ title: "Voice Acting", text: "Develop character voices for animation with vocal range exercises and recording techniques." },
+{ title: "Music Games", text: "Design music education game for children with pitch recognition and rhythm challenges." },
+{ title: "Audio Drama", text: "Produce audio drama scene with voice casting, foley effects, and spatial audio." },
+{ title: "Music Photography", text: "Create guide for concert photography with camera settings and venue limitations." },
+{ title: "Instrument Adaptation", text: "Adapt traditional instrument for underwater performance with acoustic modifications." },
+{ title: "Music Journalism", text: "Write feature article on emerging music genre with artist interviews and cultural context." },
+{ title: "Sound Installation", text: "Design interactive sound installation for public space with motion sensors." },
+{ title: "Music Memory", text: "Develop mnemonic devices for remembering music theory concepts with visual aids." },
+{ title: "Audio Forensics", text: "Explain audio forensic techniques for authentication and enhancement of recordings." },
+{ title: "Music Fashion", text: "Explore relationship between music subcultures and fashion trends with historical examples." },
+{ title: "Instrument Innovation", text: "Invent new music interface using gesture control technology with sound mapping." },
+{ title: "Music Tourism", text: "Create music tourism guide for Nashville with studio tours and venue visits." },
+{ title: "Sound Ecology", text: "Study acoustic ecology of urban environments with noise pollution mapping." },
+{ title: "Music Memory", text: "Create ear training program for interval recognition with progressive difficulty." },
+{ title: "Audio Branding", text: "Develop sonic branding for company with logo sound and product sounds." },
+{ title: "Music Archaeology", text: "Reconstruct ancient musical instruments from archaeological findings with sound recreation." },
+{ title: "Instrument Recycling", text: "Build musical instruments from recycled materials with acoustic properties testing." },
+{ title: "Music Philosophy", text: "Explore philosophical concepts of silence in music with John Cage references." },
+{ title: "Sound Poetry", text: "Create sound poetry composition using vocal techniques and text-sound relationships." },
+{ title: "Music Memory", text: "Design mobile app for music theory practice with gamified learning approach." },
+{ title: "Audio VR", text: "Design 3D audio experience for virtual reality with spatialization techniques." },
+{ title: "Music Disability", text: "Adapt music education for visually impaired students with tactile learning methods." },
+{ title: "Instrument Migration", text: "Trace migration of musical instruments along trade routes with cultural adaptations." },
+{ title: "Music Mathematics", text: "Explore mathematical relationships in rhythm and tuning systems with calculations." },
+{ title: "Sound Sculpture", text: "Create plans for kinetic sound sculpture with moving parts and interactive elements." },
+{ title: "Music Memory", text: "Develop system for memorizing complex musical pieces with chunking techniques." },
+{ title: "Audio AI", text: "Explore AI applications in music composition with ethical considerations and examples." },
+{ title: "Music Ritual", text: "Document music in religious rituals across different faiths with ceremonial functions." },
+{ title: "Instrument Conservation", text: "Create protocol for preserving historical instruments with climate control guidelines." },
+{ title: "Music Perception", text: "Study cross-cultural music perception with psychological testing methods." },
+{ title: "Sound Navigation", text: "Design auditory navigation system for visually impaired using 3D sound cues." },
+{ title: "Music Memory", text: "Create exercises for memorizing orchestral repertoire with score study techniques." },
+{ title: "Audio Storytelling", text: "Produce audio documentary with interview techniques and narrative structure." },
+{ title: "Music Emotion", text: "Research music's effect on emotional states with neurological study references." },
+{ title: "Instrument Digital", text: "Develop digital interface for traditional instrument preserving playing techniques." },
+{ title: "Music Community", text: "Create model for community music center with programming and outreach initiatives." }
+];
+
+		
+        // Function to create a single prompt box
+        function createPromptBox(promptData, index) {
+            const container = document.getElementById('prompts-container');
+            const promptBox = document.createElement('div');
+            promptBox.classList.add(
+                'prompt-box', 
+                'p-6', 
+                'rounded-lg', 
+                'shadow-lg', 
+                'cursor-pointer',
+                'relative'
+            );
+            
+            // Set animation delay for staggered effect
+            promptBox.style.animationDelay = `${index * 0.05}s`;
+            
+            // Create and append the title
+            const titleElement = document.createElement('h3');
+            titleElement.classList.add('text-lg', 'font-semibold', 'text-white', 'mb-2');
+            titleElement.textContent = promptData.title;
+            promptBox.appendChild(titleElement);
+
+            // Create and append the prompt text
+            const promptTextElement = document.createElement('p');
+            promptTextElement.classList.add('text-sm', 'text-gray-200');
+            promptTextElement.textContent = promptData.text;
+            promptBox.appendChild(promptTextElement);
+
+            // Create the copy button
+            const copyButton = document.createElement('button');
+            copyButton.classList.add(
+                'copy-button', 
+                'text-white', 
+                'p-2', 
+                'rounded-full', 
+                'hover:bg-gray-700',
+                'focus:outline-none'
+            );
+            copyButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>`;
+            promptBox.appendChild(copyButton);
+
+            // Add click listener to the prompt box to copy the text
+            promptBox.addEventListener('click', () => {
+                copyToClipboard(promptData.text);
+                showCopiedAlert();
+            });
+
+            container.appendChild(promptBox);
+        }
+
+        // Function to copy text to the clipboard
+        function copyToClipboard(text) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+        }
+
+        // Function to show the "Copied" alert
+        let timeoutId;
+        function showCopiedAlert() {
+            const alert = document.getElementById('copied-alert');
+            clearTimeout(timeoutId);
+            alert.style.opacity = '1';
+            timeoutId = setTimeout(() => {
+                alert.style.opacity = '0';
+            }, 2000);
+        }
+
+        // Function to create a single floating particle
+        function createParticle() {
+            const container = document.getElementById('particle-container');
+            const particle = document.createElement('div');
+            const size = Math.floor(Math.random() * 4) + 1;
+            const delay = Math.random() * 20;
+            const left = Math.random() * 100;
+
+            particle.classList.add('particle', `size-${size}`);
+            particle.style.left = `${left}vw`;
+            particle.style.animationDelay = `-${delay}s`;
+            container.appendChild(particle);
+        }
+
+        // Generate the 100 prompt boxes and 20 particles on page load
+        window.onload = function() {
+            prompts.forEach((prompt, index) => createPromptBox(prompt, index));
+
+            for (let i = 0; i < 20; i++) {
+                createParticle();
+            }
+        };
+
+    </script>
+
+</body>
+</html>

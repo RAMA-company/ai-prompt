@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Prompts - Black and White Edition</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #A0A0A0; /* A subtle gray for a modern accent */
+            --secondary-color: #000000; /* True black background */
+            --glass-color: rgba(255, 255, 255, 0.03); /* More transparent glass */
+            --glass-border: rgba(255, 255, 255, 0.15); /* More transparent border */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--secondary-color);
+            color: #E2E8F0;
+            cursor: crosshair;
+            overflow-x: hidden;
+            
+            /* Dynamic Starfield background */
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+                radial-gradient(circle at 70% 80%, rgba(255, 255, 255, 0.6) 1.5px, transparent 1.5px),
+                radial-gradient(circle at 40% 50%, rgba(255, 255, 255, 0.5) 1px, transparent 1px),
+                radial-gradient(circle at 90% 10%, rgba(255, 255, 255, 0.3) 1px, transparent 1px),
+                radial-gradient(circle at 50% 90%, rgba(255, 255, 255, 0.7) 2px, transparent 2px),
+                radial-gradient(circle at 25% 75%, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+                radial-gradient(circle at 85% 25%, rgba(255, 255, 255, 0.5) 1.5px, transparent 1.5px),
+                linear-gradient(to bottom, var(--secondary-color), #000000);
+            background-size: 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 500px 500px, 100% 100%;
+            animation: move-background 60s linear infinite;
+        }
+
+        @keyframes move-background {
+            from { background-position: 0 0; }
+            to { background-position: 500px 500px; }
+        }
+
+        .prompt-box {
+            position: relative;
+            background: var(--glass-color);
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: fadeInAndUp 0.8s forwards;
+        }
+
+        .prompt-box:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 20px rgba(0, 0, 0, 0.5), 0 0 20px var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .copy-button {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            background: rgba(200, 200, 200, 0.5);
+        }
+
+        .prompt-box:hover .copy-button {
+            opacity: 1;
+        }
+
+        .copied-message {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #10B981;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            z-index: 100;
+        }
+
+        /* Fade-in and up animation for the boxes */
+        @keyframes fadeInAndUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Modern Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Floating particles */
+        .particle {
+            position: fixed;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float-particle 20s linear infinite;
+        }
+        .particle.size-1 { width: 1px; height: 1px; animation-duration: 25s; animation-delay: -5s; }
+        .particle.size-2 { width: 2px; height: 2px; animation-duration: 30s; animation-delay: -10s; }
+        .particle.size-3 { width: 3px; height: 3px; animation-duration: 35s; animation-delay: -15s; }
+        .particle.size-4 { width: 4px; height: 4px; animation-duration: 40s; animation-delay: -20s; }
+
+        @keyframes float-particle {
+            0% { transform: translateY(100vh) translateX(0) scale(1); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-100vh) translateX(100vw) scale(0.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="p-8">
+
+    <!-- Header Section -->
+    <header class="text-center mb-12">
+        <h1 class="text-5xl font-extrabold tracking-tight text-white mb-2" style="text-shadow: 0 0 10px var(--primary-color);">
+            The Prompt Matrix
+        </h1>
+        <p class="text-lg text-gray-400 font-light max-w-2xl mx-auto">
+            A curated collection of high-quality prompts for creative and analytical exploration. Click to copy.
+        </p>
+    </header>
+
+    <!-- Prompts Grid -->
+    <div id="prompts-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+        <!-- Prompt boxes will be generated here by JavaScript -->
+    </div>
+
+    <!-- Copied Message Alert -->
+    <div id="copied-alert" class="copied-message">
+        Copied to clipboard!
+    </div>
+
+    <!-- Floating Particles -->
+    <div id="particle-container"></div>
+
+    <script>
+        // Array of 100 longer, higher-quality prompts, now with titles
+		
+	    const prompts = [
+{ title: "Character Arc", text: "Develop a character arc for a retired detective who rediscovers purpose through solving a cold case." },
+{ title: "Screenplay Structure", text: "Outline a three-act structure for a heist film set in a futuristic casino with twist ending." },
+{ title: "Dialogue Exercise", text: "Write tense dialogue between two siblings reuniting after years at their father's funeral." },
+{ title: "Pilot Episode", text: "Create series bible for a show about time-traveling historians fixing historical inaccuracies." },
+{ title: "Genre Blend", text: "Develop a movie concept blending western and cyberpunk genres with conflicting value systems." },
+{ title: "Visual Storytelling", text: "Describe a silent opening sequence establishing a character's loneliness through visual cues." },
+{ title: "Antagonist Motivation", text: "Create sympathetic backstory for a villain who believes they're the hero of the story." },
+{ title: "Adaptation Pitch", text: "Pitch a film adaptation of a classic novel set in modern times with thematic updates." },
+{ title: "Setting as Character", text: "Develop a decaying mansion setting that actively influences the story's events and characters." },
+{ title: "Plot Twist", text: "Design a plot twist where the protagonist discovers they're actually the antagonist's creation." },
+{ title: "Limited Series", text: "Outline a six-episode limited series about a small town hiding a supernatural secret." },
+{ title: "Character Introduction", text: "Write a character introduction scene showing a chef's personality through kitchen behavior." },
+{ title: "Theme Exploration", text: "Develop a film exploring artificial intelligence ethics through humanoid robot relationships." },
+{ title: "Period Piece", text: "Create historical drama set during the construction of the Great Wall with personal stories." },
+{ title: "Animation Concept", text: "Pitch an animated film about emotions represented by mythical creatures in a child's mind." },
+{ title: "Documentary Idea", text: "Propose documentary following competitive crossword puzzle solvers with personal journeys." },
+{ title: "Scene Transition", text: "Design creative scene transitions using visual metaphors for a relationship montage." },
+{ title: "Franchise Building", text: "Outline a cinematic universe based on mythological gods in modern corporate structures." },
+{ title: "Dialogue Style", text: "Write dialogue in distinctive style mimicking classic Hollywood screwball comedies." },
+{ title: "Psychological Thriller", text: "Develop a story about a psychologist treating a patient who might be imagining them." },
+{ title: "Opening Sequence", text: "Create gripping opening sequence for a spy film with innovative action choreography." },
+{ title: "Character Ensemble", text: "Design seven characters trapped in elevator representing seven deadly sins." },
+{ title: "Revision Process", text: "Provide script revision techniques for strengthening character motivation and plot coherence." },
+{ title: "Experimental Film", text: "Pitch an experimental film told backwards with reveal in first scene instead of last." },
+{ title: "Family Dynamics", text: "Write family dinner scene revealing hidden tensions through subtext and gesture." },
+{ title: "World Building", text: "Create detailed world for post-apocalyptic society living in abandoned subway system." },
+{ title: "Romantic Subplot", text: "Develop romantic subplot for two colleagues competing for same promotion with chemistry." },
+{ title: "Budget Considerations", text: "Design a contained thriller taking place entirely in a single location with limited cast." },
+{ title: "Character Backstory", text: "Create traumatic backstory event that explains character's phobia and career choice." },
+{ title: "Tone Shift", text: "Outline a film that begins as comedy but gradually shifts to horror through subtle clues." },
+{ title: "Franchise Revival", text: "Pitch reboot of classic film series with new generation while honoring original." },
+{ title: "Dialogue Restriction", text: "Write scene where characters communicate only through subtext and non-verbal cues." },
+{ title: "Time Structure", text: "Develop non-linear narrative showing relationship from end to beginning with emotional impact." },
+{ title: "Supporting Character", text: "Create supporting character who provides comic relief but has hidden depth and purpose." },
+{ title: "Political Thriller", text: "Outline conspiracy thriller about political assassination with multiple perspective shifts." },
+{ title: "Character Flaw", text: "Design protagonist with fatal flaw that becomes strength in climax through transformation." },
+{ title: "Visual Effects", text: "Describe practical effects combined with CGI for creating believable alien creature." },
+{ title: "Adaptation Challenge", text: "Adapt a video game into film while maintaining interactive feel and player connection." },
+{ title: "Theme Music", text: "Develop concept for film score that incorporates character motifs and emotional themes." },
+{ title: "Casting Against Type", text: "Cast against type for classic hero role and justify with character interpretation." },
+{ title: "Social Commentary", text: "Create satire about social media influencers gaining political power with consequences." },
+{ title: "Action Sequence", text: "Choreograph original action sequence using unique environment like moving trains or construction site." },
+{ title: "Character Relationship", text: "Develop love story through series of missed connections and near meetings over years." },
+{ title: "Mystery Structure", text: "Plant clues throughout script for murder mystery with fair play solution for audience." },
+{ title: "Period Language", text: "Write dialogue for historical period piece maintaining authenticity while remaining accessible." },
+{ title: "Fantasy World", text: "Create magical system with rules and limitations for fantasy series with cost to magic use." },
+{ title: "Documentary Style", text: "Develop mockumentary series about office workers dealing with absurd corporate policies." },
+{ title: "Character Entrance", text: "Design memorable character entrance using environment, costume, and reaction shots." },
+{ title: "Genre Convention", text: "Subvert genre conventions in horror film by making monster sympathetic and humans dangerous." },
+{ title: "Dialogue Rhythm", text: "Write dialogue with musical rhythm and cadence for musical film without singing." },
+{ title: "Visual Motif", text: "Develop visual motif representing character's internal state through color and composition." },
+{ title: "Franchise Ending", text: "Plan satisfying ending to long-running film series that pays off character arcs." },
+{ title: "Character Conflict", text: "Create ideological conflict between protagonist and antagonist where both have valid points." },
+{ title: "Setting Change", text: "Use changing settings to reflect character's emotional journey through physical locations." },
+{ title: "Animation Style", text: "Pitch animation style combining stop-motion with CGI for unique visual aesthetic." },
+{ title: "Historical Accuracy", text: "Balance historical accuracy with dramatic needs in biographical film about inventor." },
+{ title: "Character Voice", text: "Develop distinctive voice for character through speech patterns, vocabulary, and rhythm." },
+{ title: "Plot Pacing", text: "Structure plot with varying pacing to create tension and release throughout film." },
+{ title: "Moral Dilemma", text: "Create moral dilemma forcing character to choose between personal happiness and greater good." },
+{ title: "Visual Symbolism", text: "Use visual symbolism to represent theme of redemption through recurring imagery." },
+{ title: "Franchise Connection", text: "Connect separate film stories through shared universe without forced connections." },
+{ title: "Character Growth", text: "Show character growth through changing costume design and physical appearance." },
+{ title: "Action Character", text: "Develop action hero with physical limitations making fights more creative and believable." },
+{ title: "Dialogue Exposition", text: "Deliver exposition through natural dialogue without information dumping." },
+{ title: "Time Travel Rules", text: "Establish consistent time travel rules with consequences for historical changes." },
+{ title: "Supporting Cast", text: "Create supporting cast that each represent different aspects of main character's personality." },
+{ title: "Visual Storytelling", text: "Tell entire story without dialogue using only visual cues and sound design." },
+{ title: "Character Contrast", text: "Design protagonist and antagonist as mirror images with similar backgrounds but different choices." },
+{ title: "Plot Reversal", text: "Create plot reversal that changes audience perspective on previous events." },
+{ title: "Genre Mix", text: "Blend romantic comedy with mystery elements where couple solves crimes together." },
+{ title: "Character Motivation", text: "Reveal character motivation gradually through subtle actions rather than explanation." },
+{ title: "Setting Influence", text: "Use setting as active force that shapes characters' decisions and story outcomes." },
+{ title: "Animation Appeal", text: "Design animated characters with appeal through shape language and movement style." },
+{ title: "Historical Fiction", text: "Create alternative history where historical event had different outcome with consequences." },
+{ title: "Character Fault", text: "Give hero character fault that audience relates to but creates problems in story." },
+{ title: "Plot Momentum", text: "Maintain plot momentum through raising stakes and decreasing options for characters." },
+{ title: "Visual Style", text: "Develop distinct visual style for film through lighting, composition, and camera movement." },
+{ title: "Franchise Origin", text: "Create origin story that stands alone while setting up possibilities for sequels." },
+{ title: "Character Interaction", text: "Write scene where characters' subtext contradicts their dialogue revealing tension." },
+{ title: "Plot Device", text: "Use MacGuffin that becomes important to plot in unexpected way beyond initial purpose." },
+{ title: "Genre Evolution", text: "Update film noir for modern era while maintaining thematic elements and visual style." },
+{ title: "Character Decision", text: "Create pivotal character decision point that divides audience on moral choice." },
+{ title: "Setting Symbolism", text: "Use setting symbolism to represent character's mental state throughout story." },
+{ title: "Animation Technique", text: "Combine different animation techniques within single film to represent different realities." },
+{ title: "Historical Perspective", text: "Tell historical event from perspective of ordinary people rather than leaders." },
+{ title: "Character Revelation", text: "Reveal character secret at moment that maximizes emotional impact on story." },
+{ title: "Plot Complexity", text: "Weave multiple plotlines that converge in climax with satisfying resolutions." },
+{ title: "Visual Metaphor", text: "Create visual metaphor for character's internal struggle using external elements." },
+{ title: "Franchise Villain", text: "Develop franchise villain with understandable motives making them threatening but relatable." },
+{ title: "Character Voice", text: "Distinguish character voices through unique speech patterns and vocabulary choices." },
+{ title: "Plot Innovation", text: "Create innovative plot structure using interactive elements breaking fourth wall." },
+{ title: "Genre Homage", text: "Pay homage to specific film genre while updating for contemporary audiences." },
+{ title: "Character Journey", text: "Map character's emotional journey through physical journey across different locations." },
+{ title: "Setting Authenticity", text: "Create authentic setting through detailed production design and cultural references." },
+{ title: "Animation Story", text: "Develop animated story that works on multiple levels for children and adults." },
+{ title: "Historical Character", text: "Portray historical character with human flaws rather than idealized version." },
+{ title: "Character Conflict", text: "Create internal conflict within character that mirrors external plot conflict." },
+{ title: "Plot Economy", text: "Write tight plot where every scene advances both story and character development." },
+{ title: "Visual Continuity", text: "Maintain visual continuity while showing passage of time through changing elements." },
+{ title: "Franchise Theme", text: "Develop overarching theme connecting separate films in franchise through different stories." },
+{ title: "Character Contrast", text: "Use secondary character to highlight main character's qualities through contrast." },
+{ title: "Plot Suspense", text: "Build suspense through anticipation and limited information rather than explicit danger." },
+{ title: "Genre Balance", text: "Balance multiple genres in single film without tonal inconsistency." },
+{ title: "Character Realism", text: "Create realistic character behavior through research and psychological understanding." },
+{ title: "Setting Change", text: "Use changing settings to represent different stages of character's emotional arc." },
+{ title: "Animation Innovation", text: "Propose innovative animation technique that enhances story rather than distracts." },
+{ title: "Historical Context", text: "Provide historical context for character actions without excessive exposition." },
+{ title: "Character Choice", text: "Force character to make difficult choice revealing true nature under pressure." },
+{ title: "Plot Unity", text: "Connect plot elements through cause and effect rather than coincidence." },
+{ title: "Visual Story", text: "Tell complete story using only visual elements without dialogue or narration." }
+];
+		
+        // Function to create a single prompt box
+        function createPromptBox(promptData, index) {
+            const container = document.getElementById('prompts-container');
+            const promptBox = document.createElement('div');
+            promptBox.classList.add(
+                'prompt-box', 
+                'p-6', 
+                'rounded-lg', 
+                'shadow-lg', 
+                'cursor-pointer',
+                'relative'
+            );
+            
+            // Set animation delay for staggered effect
+            promptBox.style.animationDelay = `${index * 0.05}s`;
+            
+            // Create and append the title
+            const titleElement = document.createElement('h3');
+            titleElement.classList.add('text-lg', 'font-semibold', 'text-white', 'mb-2');
+            titleElement.textContent = promptData.title;
+            promptBox.appendChild(titleElement);
+
+            // Create and append the prompt text
+            const promptTextElement = document.createElement('p');
+            promptTextElement.classList.add('text-sm', 'text-gray-200');
+            promptTextElement.textContent = promptData.text;
+            promptBox.appendChild(promptTextElement);
+
+            // Create the copy button
+            const copyButton = document.createElement('button');
+            copyButton.classList.add(
+                'copy-button', 
+                'text-white', 
+                'p-2', 
+                'rounded-full', 
+                'hover:bg-gray-700',
+                'focus:outline-none'
+            );
+            copyButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>`;
+            promptBox.appendChild(copyButton);
+
+            // Add click listener to the prompt box to copy the text
+            promptBox.addEventListener('click', () => {
+                copyToClipboard(promptData.text);
+                showCopiedAlert();
+            });
+
+            container.appendChild(promptBox);
+        }
+
+        // Function to copy text to the clipboard
+        function copyToClipboard(text) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+        }
+
+        // Function to show the "Copied" alert
+        let timeoutId;
+        function showCopiedAlert() {
+            const alert = document.getElementById('copied-alert');
+            clearTimeout(timeoutId);
+            alert.style.opacity = '1';
+            timeoutId = setTimeout(() => {
+                alert.style.opacity = '0';
+            }, 2000);
+        }
+
+        // Function to create a single floating particle
+        function createParticle() {
+            const container = document.getElementById('particle-container');
+            const particle = document.createElement('div');
+            const size = Math.floor(Math.random() * 4) + 1;
+            const delay = Math.random() * 20;
+            const left = Math.random() * 100;
+
+            particle.classList.add('particle', `size-${size}`);
+            particle.style.left = `${left}vw`;
+            particle.style.animationDelay = `-${delay}s`;
+            container.appendChild(particle);
+        }
+
+        // Generate the 100 prompt boxes and 20 particles on page load
+        window.onload = function() {
+            prompts.forEach((prompt, index) => createPromptBox(prompt, index));
+
+            for (let i = 0; i < 20; i++) {
+                createParticle();
+            }
+        };
+
+    </script>
+
+</body>
+</html>
